@@ -1,0 +1,8 @@
+// Does playing in one spirit lead where a person would expect?  node dev/personas.mjs
+import { AXES, endings, reachable } from '../src/mind.js'; import { STORY } from './story-steps.mjs'; import { GAMEFX } from './ends.mjs';
+const P = { kindHonest: { care: 1, open: 1 }, kind: { care: 1 }, vengeful: { care: -1, will: 0.6 }, gentleYielding: { will: -1, care: 0.4 }, together: { bond: 1 }, defiantHonest: { will: 1, open: 1 }, coldObedient: { will: -1, care: -0.5 } };
+for (const [n, w] of Object.entries(P)) { const won = {}, open = {}; const N = 3000; for (let i = 0; i < N; i++) { const s = { fxlog: [], results: {}, choices: {}, run: 4117 };
+  const pick = (a, f) => Math.random() < 0.2 ? a[Math.floor(Math.random() * a.length)] : a.reduce((b, x) => { const v = AXES.reduce((t, k) => t + (w[k] || 0) * (f(x)[k] || 0), 0) + Math.random() * 0.2; return v > b.v ? { v, x } : b; }, { v: -99 }).x;
+  const walk = (st) => { for (const x of st) { if (x.t === 'choice') { const o = pick(x.options, (q) => q.fx || {}); s.fxlog.push({ fx: o.fx }); walk(o.then); } if (x.t === 'game' && !['again', 'learn', 'marks'].includes(x.opts.part)) { const fx = pick(GAMEFX[x.name], (q) => q); s.fxlog.push({ fx }); s.results[x.name] ||= { spared: (fx.care || 0) > 0, act: ['open', 'talk', 'keep', 'air'][GAMEFX.hand.indexOf(fx)] }; } if (x.t === 'when') walk(x.test(s) ? x.yes : x.no); } };
+  STORY.forEach(walk); const e = endings(s)[0].id; won[e] = (won[e] || 0) + 1; for (const r of reachable(s)) open[r] = (open[r] || 0) + 1; }
+  const pc = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / N * 100).toFixed(0)}%`).join(', '); console.log(n.padEnd(15), 'best:', pc(won), '| open:', pc(open)); }

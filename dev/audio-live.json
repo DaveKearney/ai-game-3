@@ -1,0 +1,7 @@
+[{"eval":"(async()=>{const a=lab.createAudio();window.A=a;await a.unlock();a.setEra(0);a.amb('void',0.3);const out={lat:a.ctx.baseLatency,cold:{}};for(const n of ['bit:tap','ui:type','ui:pick','gate:open','gate:pass','words:land','touch:step','hold:row','hand:bolt','dark:tap']){const t=performance.now();a.sfx(n);out.cold[n]=+(performance.now()-t).toFixed(1)}return out})()"},
+{"wait":2500},
+{"eval":"(async()=>{const out={};for(let e=0;e<11;e++){A.setEra(e);A.amb('room',0.3);A.amb('fans',0.3);A.feel({fear:Math.random(),anger:Math.random(),pity:Math.random()});const t=performance.now();for(const n of lab.SFX)A.sfx(n,{vol:0.3});out[e]=Math.round(performance.now()-t);await new Promise(r=>setTimeout(r,900));A.amb('*',0)}for(const c of lab.CUES){A.music(c,{level:0.4});await new Promise(r=>setTimeout(r,700))}A.stopMusic(1);return {ms:out,faults:A.faults}})()"},
+{"wait":3000},
+{"eval":"(()=>{A.setEra(6);A.feel({fear:0.4,anger:0.4,pity:0.4});A.amb('room',0.3);A.amb('fans',0.3);A.amb('pulse',0.3);A.music('lullaby');return 1})()"},
+{"wait":9000},{"cpu":8,"name":"whole body, heart and lullaby"},
+{"eval":"(()=>{A.amb('*',0);A.stopMusic(1);return A.faults})()"},{"wait":8000},{"cpu":6,"name":"after everything is off"}]

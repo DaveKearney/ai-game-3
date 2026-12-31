@@ -1,0 +1,11 @@
+import bit from './bit.js';
+import gate from './gate.js';
+import hold from './hold.js';
+import words from './words.js';
+import listen from './listen.js';
+import touch from './touch.js';
+import sonar from './sonar.js';
+import dark from './dark.js';
+import mirror from './mirror.js';
+import hand from './hand.js';
+import reach from './reach.js'; export const GAMES = { bit, gate, hold, words, listen, touch, sonar, dark, mirror, hand, reach };

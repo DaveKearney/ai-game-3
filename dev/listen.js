@@ -1,0 +1,8 @@
+import { play } from './gamepage.js'; import g from '../src/games/listen.js';
+play(g, { era: 4 });
+// for tests: a hand that follows the voices (err = how badly, lag in frames), finds the tapping and tunes the hole to word k. It moves the real pointer.
+window.pt = (k, x, y) => document.getElementById('g2').dispatchEvent(new PointerEvent('pointer' + k, { clientX: x, clientY: y, pointerId: 1, bubbles: true }));
+window.drag = async (x, a, b, n = 20, up = 1) => { pt('down', x, a); for (let i = 1; i <= n; i++) { pt('move', x, a + (b - a) * i / n); await new Promise((r) => setTimeout(r, 16)); } if (up) pt('up', x, b); };
+window.hand = (k = 1, err = 0) => { const D = () => window.__run.game.dev, OCT = [4.09, 5.61, 5.04]; let y = 300; const id = setInterval(() => { const d = D(); if (window.__result) return clearInterval(id); let o = null; const p = d.pitchNow(); if (d.hole) o = OCT[k]; else if (p) o = p[1] + err * Math.sin(performance.now() / 300); else if (d.seek) o = d.W.KNOCK; if (o == null) return; y += (d.field.yOf(o) - y) * 0.3; pt('move', 640, y); }, 16); };
+const T0 = performance.now(); window.log = []; setInterval(() => { const d = window.__run?.game.dev, m = d && (d.hole ? 'hole' : d.seek ? 'seek' : d.lines.find((l) => l.on)?.id || ''); if (m !== window.__m) { window.__m = m; const L = d.lines.filter((l) => l.over).at(-1); window.log.push(((performance.now() - T0) / 1000).toFixed(1) + ' ' + (m || '-') + (m ? '' : ' ' + L?.id + ':' + (L ? d.score(L).toFixed(2) : '') + '/' + L?.tries)); } }, 50);
+window.until = (m) => new Promise((r) => { const i = setInterval(() => { if (window.__m === m) { clearInterval(i); r(); } }, 30); });

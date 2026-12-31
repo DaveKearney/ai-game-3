@@ -1,0 +1,5 @@
+// Plays BIT with real key events, several ways at once.  node dev/bit-play.mjs good|sloppy|phone|idle
+import { spawnSync } from 'child_process'; const how = process.argv[2] || 'good';
+const Q = { good: 'dpr=1', sloppy: 'dpr=1&sloppy=30', phone: 'dpr=2', idle: 'dpr=1' }[how], log = `JSON.stringify({ st: window.__run?.game?.peek?.().stage, word: window.__run?.game?.peek?.().word, faults: window.__run?.game?.peek?.().faults, log: window.__log })`;
+const at = how === 'idle' ? [16, 6] : [8, 2.4, 2.2, 2.2, 3, 3.4, 4, 4, 4, 4, 4, 4, 4, 5, 5], steps = at.flatMap((s, i) => [{ wait: s * 1000 }, { shot: String(i).padStart(2, '0') }]).concat({ eval: log });
+const r = spawnSync('node', ['dev/shot.mjs', how === 'idle' ? 'dev/bit.js' : 'dev/bit-bot.js', 'dev/out/lane-' + how, '--steps', JSON.stringify(steps), '--query', Q, '--timeout', '88000', ...(how === 'phone' ? ['--size', '390x844', '--touch'] : [])], { encoding: 'utf8' }); console.log(how, r.status, (r.stdout + r.stderr).split('\n').filter((l) => !/^saved/.test(l)).join('\n'));

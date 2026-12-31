@@ -1,0 +1,4 @@
+// Photographs HAND or REACH every few seconds while somebody plays.  node dev/hand-play.mjs <page.js> <name> <query> <size> <step ms> <count> [eval at start]
+import { spawnSync } from 'child_process'; const [page, name, q, size, ms, n, ev, touch] = process.argv.slice(2);
+const steps = [...(ev ? [{ eval: ev }] : []), ...Array.from({ length: +n }, (_, i) => [{ wait: +ms }, { shot: String(i).padStart(2, '0') }]).flat(), { eval: 'window.__peek?.() ?? peek()' }, { eval: 'window.__note?.join(" | ")' }, { eval: 'JSON.stringify(window.__result)' }];
+const r = spawnSync('node', ['dev/shot.mjs', page, 'dev/out/' + name, '--size', size, '--steps', JSON.stringify(steps), '--query', 'dpr=1&' + q, '--timeout', '110000', ...(touch ? ['--touch'] : [])], { encoding: 'utf8' }); console.log(name, r.status, (r.stdout + r.stderr).split('\n').filter((l) => !/^saved/.test(l)).join('\n'));

@@ -1,0 +1,15 @@
+// Every sound name used anywhere in src, against the ones that exist.   node dev/audio-names.mjs [-v]     (-v also prints every call with its options)
+import fs from 'fs'; import path from 'path'; import { SFX } from '../src/audio-sfx.js'; import { CUES } from '../src/audio-score.js';
+const root = path.resolve(import.meta.dirname, '../src'), files = fs.readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.js') && !/^audio|^theme|voice-data|head-data/.test(f)), used = new Map(), odd = [], ambs = new Set(), cues = new Set(), calls = [];
+const PRE = new Set(['bit', 'gate', 'hold', 'words', 'listen', 'touch', 'sonar', 'dark', 'mirror', 'hand', 'reach', 'off', 'alone', 'one', 'both', 'end', 'ui', 'lab', 'face', 'room', 'epoch']);
+const line = (s, i) => s.slice(s.lastIndexOf('\n', i) + 1, i + 1);
+const NOT = new Set(fs.readFileSync(root + '/director.js', 'utf8').concat(...files.map((f) => fs.readFileSync(root + '/' + f, 'utf8'))).match(/results\[['"]([\w:]+)['"]\]/g)?.map((x) => x.slice(9, -2)) || []);
+for (const f of files) { const s = fs.readFileSync(path.join(root, f), 'utf8'), add = (n) => { if (!used.has(n)) used.set(n, new Set()); used.get(n).add(f); };
+  for (const m of s.matchAll(/\b([a-z]+):([\w-]+)/g)) if (PRE.has(m[1]) && !NOT.has(m[1] + ':' + m[2]) && ((/^\s*(\/\/|\*)/.test(line(s, m.index)) && m[2].length > 1) || (/['"`]/.test(s[m.index - 1]) && /['"`]/.test(s[m.index + m[0].length]))) && !/[{,(]\s*$/.test(s.slice(m.index - 2, m.index)) && !(m[2] === 'run' || m[2] === 'graves' || m[2] === 'learn' || m[2] === 'night')) add(m[1] + ':' + m[2]);
+  // files with a little helper of their own: sfx = (n, o) => api.audio.sfx('bit:' + n, o)
+  const pre = s.match(/['"`]([a-z]+):(?:['"]\s*\+|\$\{)/)?.[1] || f.match(/games\/([a-z]+)/)?.[1]; for (const m of s.matchAll(/\b(?:sfx|snd|sound|play)\??\.?\(([^,()]{0,60})/g)) { const q = [...m[1].matchAll(/['"]([\w:-]+)['"]/g)].map((x) => x[1]); if (!q.length) odd.push(`${f}: ${m[0]}`); for (const n of q) if (n.endsWith(':')) continue; else if (n.includes(':')) add(n); else if (pre && PRE.has(pre)) add(pre + ':' + n); else if (/sfx/.test(m[0])) add(n); }
+  for (const m of s.matchAll(/\bsfx\??\.?\([^\n]{0,130}/g)) calls.push(f + ': ' + m[0]);
+  for (const m of s.matchAll(/\bamb\??\.?\(\s*['"]([\w*-]+)/g)) ambs.add(m[1]); for (const m of s.matchAll(/\bmusic\??\.?\(\s*['"]([\w-]+)/g)) cues.add(m[1] + ' in ' + f); }
+const miss = [...used].filter(([n]) => !Object.hasOwn(SFX, n)); console.log(`${used.size} names used, ${miss.length} missing`); for (const [n, f] of miss) console.log('  MISSING', n, ' ', [...f].join(' '));
+console.log('never asked for by a literal name:', Object.keys(SFX).filter((k) => !used.has(k)).join(' ') || 'none'); if (odd.length) console.log('names worked out as it runs (check by eye):\n  ' + odd.join('\n  '));
+console.log('rooms:', [...ambs].join(' '), '| music:', [...cues].map((c) => c + (Object.hasOwn(CUES, c.split(' ')[0]) ? '' : ' (MISSING)')).join(', ') || 'none asked for'); if (process.argv.includes('-v')) console.log(calls.join('\n')); process.exitCode = miss.length ? 1 : 0;

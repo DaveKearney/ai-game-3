@@ -1,0 +1,3 @@
+[{"wait":300},{"eval":"__ping(0)"},{"wait":900},{"shot":"a"},{"wait":500},{"shot":"b"},{"wait":1800},
+{"eval":"__s.v.aim(new __s.THREE.Vector3(0.1,1.35,0.6),new __s.THREE.Vector3(-1.2,1.05,-0.6),42);__s.v.jump();__s.b.lookAt(0.1,1.35,0.6);__ping(1)"},{"wait":1300},{"shot":"c"},{"wait":1500},{"shot":"d"},
+{"eval":"__s.v.aim(new __s.THREE.Vector3(0.5,2.2,4.9),new __s.THREE.Vector3(-0.4,0.8,-1),50);__s.v.jump();__s.v.figs[0].u.uLive.value=0;__s.b.go([[1.6,1.6]],0);__ping(2)"},{"wait":1200},{"shot":"e"},{"wait":700},{"eval":"__ping(2)"},{"wait":1100},{"shot":"f"}]

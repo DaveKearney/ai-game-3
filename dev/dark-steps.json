@@ -1,0 +1,1 @@
+[{"wait":600},{"shot":"r0"},{"eval":"__ff(5)"},{"wait":60},{"shot":"r1"},{"eval":"__ff(11)"},{"wait":60},{"shot":"r2"},{"eval":"__bot({react:1.3});__ff(24)"},{"wait":60},{"shot":"r3"},{"eval":"__ff(20)"},{"wait":60},{"shot":"r4"},{"eval":"__ff(10)"},{"wait":60},{"shot":"r5"},{"eval":"__ff(0.6)"},{"shot":"r6"},{"eval":"__ff(0.8)"},{"shot":"r7"}]

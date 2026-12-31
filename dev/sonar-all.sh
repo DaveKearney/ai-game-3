@@ -1,0 +1,3 @@
+#!/bin/zsh
+# photographs parts of SONAR one after the other: dev/sonar-all.sh lock learn ...
+for k in "$@"; do p=night; [[ $k = learn* ]] && p=learn; /Users/davekearney/Documents/GitHub/ai-game-3/dev/sonar-wait.sh $k /Users/davekearney/Documents/GitHub/ai-game-3/dev/sonar-$k.json "dpr=1&opts={\"part\":\"$p\"}"; done

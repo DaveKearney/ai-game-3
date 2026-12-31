@@ -1,0 +1,21 @@
+// Plays WORDS or HEARING with a real mouse, finger or keyboard (puppeteer input).  node dev/words-real.mjs <words|listen> <how> [phone] [key] [opts] [secs] [every] [query]
+import esbuild from 'esbuild'; import puppeteer from 'puppeteer-core'; import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http'; import { execFileSync } from 'child_process';
+const A = Object.fromEntries(process.argv.slice(2).map((x) => { const [k, ...v] = x.split('='); return [k, v.join('=') || true]; })), game = A.g, how = A.how || 'good', secs = +(A.secs || 60), every = +(A.every || 5), out = `dev/out/${game}-${A.out || how}`;
+const zz = (ms) => new Promise((r) => setTimeout(r, ms)), slots = [0, 1, 2].map((i) => path.join(os.tmpdir(), 'epoch3-chrome-' + i)); let lock, b, srv;
+const r = await esbuild.build({ entryPoints: [`dev/${game}.js`], bundle: true, write: false, format: 'esm', target: 'es2022', outfile: 'x.js', loader: { '.bin': 'binary', '.woff2': 'dataurl', '.css': 'text', '.png': 'dataurl', '.webp': 'dataurl', '.m4a': 'dataurl', '.mp3': 'dataurl' }, logLevel: 'error' });
+const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style><body><script type=module>${r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')}</script>`;
+get: for (;;) { for (const l of slots) { try { fs.mkdirSync(l); fs.writeFileSync(l + '/pid', '' + process.pid); lock = l; break get; } catch { try { process.kill(+fs.readFileSync(l + '/pid', 'utf8'), 0); } catch (e) { if (e.code === 'ESRCH') fs.rmSync(l, { recursive: true, force: true }); } } } await zz(200); }
+const done = async (c) => { try { await b?.close(); } catch {} srv?.close(); fs.rmSync(lock, { recursive: true, force: true }); process.exit(c); }; process.on('SIGINT', () => done(1)); process.on('SIGTERM', () => done(1)); setTimeout(() => { console.log('TIMEOUT'); done(3); }, (secs + 40) * 1000);
+try {
+  srv = http.createServer((q, s) => { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end(html); }).listen(0);
+  b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--no-first-run', '--autoplay-policy=no-user-gesture-required'] });
+  const p = await b.newPage(), ph = !!A.phone; await p.setViewport({ width: ph ? 390 : 1280, height: ph ? 844 : 720, deviceScaleFactor: 1, hasTouch: ph, isMobile: ph });
+  p.on('pageerror', (e) => console.log('PAGE ERROR', (e.stack || '' + e).slice(0, 600))); p.on('console', (m) => { if (['error', 'warn', 'warning'].includes(m.type())) console.log(m.type(), m.text().slice(0, 300)); });
+  await p.goto(`http://localhost:${srv.address().port}/?dpr=1&opts=${encodeURIComponent(A.opts || '{}')}${A.q ? '&' + A.q : ''}`); await p.waitForFunction('window.__ready', { timeout: 40000 });
+  const t0 = Date.now(), T = () => (Date.now() - t0) / 1000, shots = [], log = []; let busy = false, last = ''; const snap = async () => { const f = `${out}-${String(shots.length).padStart(2, '0')}.png`; await p.screenshot({ path: f }); shots.push(f); };
+  const tap = async (x, y) => (ph ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
+  const bots = await import('./words-hands.mjs'), hand = bots[game]({ p, A, ph, tap, zz, T, log, how }); let nextShot = +(A.from || 1);
+  while (T() < secs) { const h = await p.evaluate(() => (document.querySelector('.hint.in')?.textContent || '') + ' | ' + (document.querySelector('.gline')?.textContent || '')); if (h !== last) { log.push(T().toFixed(1) + ' HINT ' + h); last = h; }
+    if (T() > nextShot) { nextShot += every; await snap(); } if (await p.evaluate(() => !!window.__result)) { await snap(); log.push(T().toFixed(1) + ' RESULT ' + await p.evaluate(() => JSON.stringify(window.__result))); break; } await hand(); await zz(16); }
+  await hand.end?.(); console.log(log.join('\n')); execFileSync('sh', ['dev/listen-sheet.sh', out + '-sheet.png', ph ? '6' : '3', ...shots]); console.log(shots.length, 'shots', T().toFixed(1));
+} catch (e) { console.error(e); await done(1); } await done(0);

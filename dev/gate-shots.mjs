@@ -1,0 +1,2 @@
+// Prints steps for dev/shot.mjs: a photograph at each given second of the game's own clock.  node dev/gate-shots.mjs 4 12.5 30
+const at = process.argv.slice(2); console.log(JSON.stringify(at.map((t) => ({ eval: `new Promise(r=>{const i=setInterval(()=>{if((window.__c||0)>=${t}||window.__result){clearInterval(i);r()}},8)})`, shot: 't' + t })).concat([{ eval: '(()=>{const a=__ft.slice(30).sort((x,y)=>x-y);return ["ms per frame median, 99%",a[a.length>>1],a[Math.floor(a.length*.99)]]})()' }])));

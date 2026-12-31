@@ -1,0 +1,7 @@
+# writes the steps for a robot hand that plays the thread part with the real mouse events: python3 dev/touch-steps.py > steps
+import json
+js="""(()=>{const D=window.__stage.gameNow.dbg,g=document.getElementById('g2'),ev=(t,x,y)=>g.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));window.__fix=0;window.__log=[];let last=0;
+window.__bot=setInterval(()=>{const n=D.net;if(D.mode!=='net'){return}const G=D.geo();if(n.ask&&n.said==null&&n.ticks.length&&D.now-n.ticks[n.ticks.length-1]>.9){ev('pointermove',G.nx+30,G.y[n.who]);ev('pointerdown',G.nx+30,G.y[n.who]);ev('pointerup',G.nx+30,G.y[n.who]);}
+if(n.fix&&!window.__busy&&D.now-last>1.2){window.__busy=1;const s=n.x.indexOf(Math.max(...n.x)),up=[n.who,s],dn=[n.wrong,s];const pull=(q,to,done)=>{const p=D.thread(q[0],q[1],.5);let k=0;ev('pointermove',p[0],p[1]);ev('pointerdown',p[0],p[1]);const h=n.hot&&[n.hot.n,n.hot.s];const y1=p[1]+to;const t=setInterval(()=>{k++;ev('pointermove',p[0],p[1]+(y1-p[1])*k/14);if(k>=14){clearInterval(t);ev('pointerup',p[0],y1);window.__log.push([q.join(),(h||[]).join(),+D.W[q[0]][q[1]].toFixed(2)]);done()}},30)};
+pull(up,-90,()=>{if(n.fix)setTimeout(()=>{if(n.fix)pull(dn,60,()=>{window.__busy=0;last=D.now});else{window.__busy=0;last=D.now}},250);else{window.__busy=0;last=D.now}})}},60)})()"""
+print(json.dumps([{"eval":js}]+[{"wait":2600,"shot":"b%02d"%i} for i in range(1,18)]+[{"eval":"JSON.stringify([window.__log,window.__stage.gameNow.dbg.mode,window.__stage.gameNow.dbg.now,window.__stage.gameNow.dbg.W])"}]))

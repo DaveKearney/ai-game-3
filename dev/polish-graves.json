@@ -1,0 +1,1 @@
+[{"eval":"window.K=(k,d)=>window.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{key:k}))"},{"wait":4600,"shot":"a"},{"wait":3500,"shot":"b"},{"key":"ArrowUp","hold":900},{"wait":3500,"shot":"c"},{"eval":"__ff(60)"},{"wait":3000,"shot":"d"},{"eval":"__ff(10)"},{"wait":1500,"shot":"e"},{"wait":600,"shot":"f"},{"eval":"__ff(14);JSON.stringify(__result)"}]
