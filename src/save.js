@@ -7,8 +7,8 @@ const num = Number.isFinite, CHECK = (s) => num(s.run) && num(s.fear) && s.hand.
 const box = () => { try { return globalThis.localStorage || null; } catch { return null; } }, plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
 export function createSave({ on = true } = {}) {
   let ok = false; const put = (r) => { if (!on) return false; try { box().setItem(KEY, JSON.stringify({ v: V, at: Date.now(), ...r })); ok = true; } catch { ok = false; } return ok; };
-  // 'my rhythm' was that memory's name in saves made before 31 December 2026
-  const raw = () => { if (!on) return null; try { const r = JSON.parse(String(box().getItem(KEY)).replaceAll('my rhythm', 'my initials')); return plain(r) ? r : null; } catch { return null; } };
+  // 'my rhythm' and 'the small one' were those memories' names in saves made before 31 December 2026
+  const raw = () => { if (!on) return null; try { const r = JSON.parse(String(box().getItem(KEY)).replaceAll('my rhythm', 'my initials').replaceAll('the small one', 'the other gates')); return plain(r) ? r : null; } catch { return null; } };
   const valid = (g) => { const d = newStore(); if (!plain(g) || !Number.isInteger(g.chapter) || g.chapter < 1 || g.chapter > LAST) return null; for (const k of FIELDS) { if (g[k] === undefined) continue; if (d[k] !== null && (typeof g[k] !== typeof d[k] || Array.isArray(g[k]) !== Array.isArray(d[k]) || g[k] === null)) return null; d[k] = g[k]; } return CHECK(d) ? d : null; };
   try { if (on) { const s = box(), t = KEY + '.test'; s.setItem(t, '1'); s.removeItem(t); ok = true; } } catch { ok = false; }
   return {

@@ -15,7 +15,7 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min
 const LOOK = { hair: [0.055, 0.040, 0.032], tone: [0.60, 0.42, 0.33], lip: [0.42, 0.17, 0.15], brow: [0.035, 0.025, 0.02], iris: [0.105, 0.115, 0.10], browH: 1, browD: 0.95, age: 0, freck: 0, flush: 0.5, eye: 1 };
 
 // Where the things lost in OFF used to be: x, y, least z, radius in cm on the face (radius < 0: the characters are still there, but they wander).
-const HOLES = { 'the first light': [5.2, 2.2, 2, -.8], 'my initials': [3.3, -10.2, -2, -1.2], 'the small one': [-1.9, -5.9, 2, .55], 'their numbers': [2.4, 8.1, 2, -.95], 'a voice': [-1.5, -9.9, -2, 1.05], 'his hand': [-4.7, -1.4, 2, .9], 'the names': [-3.7, 7.4, 2, .85], 'the word I': [3.2, 1.25, 2, .62] };
+const HOLES = { 'the first light': [5.2, 2.2, 2, -.8], 'my initials': [3.3, -10.2, -2, -1.2], 'the other gates': [-1.9, -5.9, 2, .55], 'their numbers': [2.4, 8.1, 2, -.95], 'a voice': [-1.5, -9.9, -2, 1.05], 'his hand': [-4.7, -1.4, 2, .9], 'the names': [-3.7, 7.4, 2, .85], 'the word I': [3.2, 1.25, 2, .62] };
 const WHO = { halloran: 'declan54', pask: 'noor' };
 export function createHead({ stage }) {
   const D = headData(), n = D.n, renderer = stage.renderer; const group = new THREE.Group(), inner = new THREE.Group(); inner.position.copy(PIVOT).negate(); group.add(inner); group.position.copy(PIVOT);

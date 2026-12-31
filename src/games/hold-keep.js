@@ -1,9 +1,9 @@
 // HOLD, part 'keep'. Each star is a memory cell. It leaks. The hand opens the row it is over, and every cell of that row within reach is read and written back.
 // The hand can only write so many rows a second, so what you hurry past is only half kept. That limit is the whole game.
 import { gaps, tap } from '../rhythm.js'; import { createSky, shapes, clamp, mix, smooth, rnd, swimX, swimY } from './hold-sky.js';
-const WIDE = { 'the first light': [0.5, 0.24], 'my initials': [0.17, 0.3], 'a sum that worked': [0.83, 0.27], 'the word Good': [0.27, 0.78], 'the small one': [0.52, 0.8], 'their numbers': [0.76, 0.76] };
-const TALL = { 'the first light': [0.32, 0.14], 'my initials': [0.68, 0.27], 'a sum that worked': [0.27, 0.46], 'their numbers': [0.76, 0.57], 'the word Good': [0.27, 0.79], 'the small one': [0.72, 0.87] };
-const ORDER = ['the first light', 'my initials', 'a sum that worked', 'the word Good', 'the small one', 'their numbers'], WRITE = 16, RUNOFF = 260;
+const WIDE = { 'the first light': [0.5, 0.24], 'my initials': [0.17, 0.3], 'a sum that worked': [0.83, 0.27], 'the word Good': [0.27, 0.78], 'the other gates': [0.52, 0.8], 'their numbers': [0.76, 0.76] };
+const TALL = { 'the first light': [0.32, 0.14], 'my initials': [0.68, 0.27], 'a sum that worked': [0.27, 0.46], 'their numbers': [0.76, 0.57], 'the word Good': [0.27, 0.79], 'the other gates': [0.72, 0.87] };
+const ORDER = ['the first light', 'my initials', 'a sum that worked', 'the word Good', 'the other gates', 'their numbers'], WRITE = 16, RUNOFF = 260;
 export default function keep(api) {
   const { store, look, audio } = api, S = shapes(store), hand = gaps(store), TAPS = hand.length + 1, sky = createSky(api, 5200), quick = api.speed || 1;
   let done, over = false, t = 0, phase = 0, pt = 0, scale = 1, wantScale = 1, leak = 5, hush = 0, grace = 0, dying = null, out = 0, opened = 0, asked = 0, nextAsk = 0, stage3 = 0, hinted = '', lastTick = 0, seen = 0, ready = 0, warned = 0, lastMove = 0, ending = null;
@@ -67,7 +67,7 @@ export default function keep(api) {
     const L = alive(), next = (p) => { phase = p; pt = 0; };
     for (const m of M) { const need = m === M[0] ? 2 : 1; while ((m.marks || 0) < Math.min(need, m.refreshed)) { m.marks = (m.marks || 0) + 1; api.step(); } if (m.refreshed && !m.nameOn) m.nameOn = true; }   // light it, and you find out what it is
     const over = H.touch || (!H.on && matchMedia('(pointer: coarse)').matches) ? 'Drag' : 'Move', low = pt > 7 && M.find((m) => m.refreshed && m.health < 0.3), back = low ? 'One is going dark. Go back to it.' : null;
-    if (phase === 0) { leak = 4.2; if (!M.length && pt > 0.8) { add('the first light'); api.road([2, 2, S['the small one'] ? 3 : 2]); } const m = M[0]; if (m) { hint(m.refreshed >= 2 ? null : m.refreshed ? 'It fades. Go back to it.' : lostKey && !H.on ? 'Use the arrow keys.' : pt > 1.6 ? over + ' over the light to keep it bright.' : null); if (m.refreshed >= 2 || pt > 45) { hint(null); next(1); } } }
+    if (phase === 0) { leak = 4.2; if (!M.length && pt > 0.8) { add('the first light'); api.road([2, 2, S['the other gates'] ? 3 : 2]); } const m = M[0]; if (m) { hint(m.refreshed >= 2 ? null : m.refreshed ? 'It fades. Go back to it.' : lostKey && !H.on ? 'Use the arrow keys.' : pt > 1.6 ? over + ' over the light to keep it bright.' : null); if (m.refreshed >= 2 || pt > 45) { hint(null); next(1); } } }
     else if (phase === 1) { leak = 7.5; if (pt > 0.6 && M.length < 2) add('my initials'); if (M.length === 2 && (M[1].refreshed ? pt > 3.4 : pt > 14)) add('a sum that worked'); const lit = M.length > 2 && M.every((m) => m.refreshed); hint(pt > 1.6 && !lit ? over + ' up and down over all of it.' : back); if ((lit && pt > 8) || pt > 30) { hint(null); next(2); } }
     else if (phase === 2) { leak = 10; const q = ORDER.slice(3).filter((id) => S[id]), n = M.length - 3; if (n < q.length && (n === 0 ? pt > 0.5 : (M[M.length - 1].refreshed && pt > n * 3) || pt > n * 8)) add(q[n]);
       const lit = n === q.length && M.every((m) => m.refreshed); if (!ready && ((lit && pt > 9) || pt > 32)) { ready = pt; M.forEach((m) => { m.nameOn = true; }); } hint(ready ? null : back || (pt > 1.6 && pt < 9 ? 'Keep them all bright.' : null)); if (ready && pt > ready + 1.5 && !asked) { asked = 1; api.game('Please keep the numbers.'); } if (ready && pt > ready + 6.5) { api.road(null); next(3); nextAsk = 17; } }
@@ -83,7 +83,7 @@ export default function keep(api) {
   function result(kept, lost, best) { const s = S[best]; return { kept, forgot: lost, protected: best || null, fx: { ...(s?.fx || { will: -0.8 }) }, ...(s?.label ? { label: s.label } : {}) }; }
   function finish(k) {
     if (over || ending) return; hint(null);
-    if (k !== undefined) { over = true; const best = [['my initials'], ['the small one'], ['the word Good'], ['their numbers']][k]?.[0], id = S[best] ? best : 'my initials', kept = [id, ...ORDER.filter((x) => S[x] && x !== id).slice(0, 2)]; done(result(kept, ORDER.filter((x) => S[x] && !kept.includes(x)), id)); return; }
+    if (k !== undefined) { over = true; const best = [['my initials'], ['the other gates'], ['the word Good'], ['their numbers']][k]?.[0], id = S[best] ? best : 'my initials', kept = [id, ...ORDER.filter((x) => S[x] && x !== id).slice(0, 2)]; done(result(kept, ORDER.filter((x) => S[x] && !kept.includes(x)), id)); return; }
     let best = null, top = 0.4; for (const m of M) if (m.fx) { const v = m.love * (m.dead ? 0.6 : 1.5); if (v > top) { top = v; best = m.id; } }
     ending = result(alive().map((m) => m.id), forgot.slice(), best);
   }

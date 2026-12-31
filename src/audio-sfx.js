@@ -47,10 +47,6 @@ export const SFX = {
   'gate:stop': { ...lp(hits(['soft', 0.001, 0.8, { p: 0.95 }], ['wood', 0.002, 0.14, { p: 0.8 }]), 1500), n: 5, g: 0.62, room: 0.15, wob: 0.06 },
   'gate:wrong': { ...lp(hits(['clunk', 0.001, 0.9, { p: 0.66 }], ['soft', 0.004, 0.4, { p: 0.6 }]), 900), n: 3, g: 0.5, room: 0.2, wob: 0.04 },
   'gate:many': { ...mixd({ i: 'patter', p: { dur: 6.4, rate: 420, f0: 700, f1: 3400, v: 0.05 } }, sw([0, 6.2, 900, 1300, 0.035, { q: 0.6 }])), g: 0.75, hall: 0.3, slow: true },
-  'gate:small': { ...hits(['glass', 0.001, 0.36, { p: 1.15 }], ['soft', 0.001, 0.2, { p: 1.6 }]), n: 5, g: 0.66, room: 0.2, hall: 0.12, wob: 0.05 },
-  'gate:smallrun': { ...hits(['glass', 0.001, 0.6, { p: 0.95 }], ['soft', 0.001, 0.5, { p: 1.3 }], ['tick', 0.045, 0.14, { p: 0.9 }], ['tick', 0.075, 0.12], ['tick', 0.1, 0.1, { p: 0.95 }], ['tick', 0.137, 0.06, { p: 0.9 }]), n: 5, g: 0.7, room: 0.22, hall: 0.12, wob: 0.05 },
-  'gate:smallfree': { ...puffs([0.002, 1.5, 720, 0.11, { q: 0.8, skew: 0.18 }], [0.01, 1, 1700, 0.03, { q: 1, skew: 0.2 }]), g: 0.75, room: 0.1, hall: 0.25 },
-  'gate:smallout': { ...hits(['tick', 0.001, 0.12, { p: 1.7 }], ['tick', 0.19, 0.07, { p: 1.9 }], ['tick', 0.52, 0.04, { p: 2 }]), g: 0.6, room: 0.1, hall: 0.2 },
 
   // ---- 2 MEMORY
   'hold:row': (o) => { const k = step(o.row ?? 0.5, 7); return { ...hits(['tick', 0.0005, 0.22, { p: 0.98 + k * 0.11 }], ['glass', 0.001, 0.12, { p: 0.77 + k * 0.09 }]), key: 'hrow' + k, n: 2, g: 0.6, room: 0.1 }; }, // row 1 is the top of the screen, and the highest

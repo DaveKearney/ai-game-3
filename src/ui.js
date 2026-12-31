@@ -69,8 +69,8 @@ export function createUI({ stage, audio, save }) {
     const { id } = await asking.done; asking = null; spent.add(id); U.fadeOut(box, 700); await U.sleep(options.find((o) => o.id === id)?.open === false ? 250 : 700); root.classList.remove('lasting'); return id;
   }
 
-  async function card({ index = 0, run = RUN }) { // four bits, a name. Later it stops pretending
-    const L = el('layer card', root), c = el('in2', L), v = CHAPTERS[index] || CHAPTERS[0], evald = index >= 9; U.closers.add(L); let bits = [];
+  async function card({ index = 0, run = RUN, over = false }) { // four bits, a name. Later it stops pretending
+    const L = el(over ? 'layer card over' : 'layer card', root), c = el('in2', L), v = CHAPTERS[index] || CHAPTERS[0], evald = index >= 9; U.closers.add(L); let bits = [];
     if (evald) { el('ev', c, `run ${num(run)}`, 'p'); el('ev', c, `evaluation ${index - 8} of 2`, 'p'); el('nm', c, v.name, 'p'); } else { const b = el('bin', c, null, 'p'); bits = [...v.bin].map((x) => el('b' + x, b, x, 'span')); el('nm', c, v.name, 'p'); if (index < 8) { const w = el('way', c); for (let i = 0; i < 8; i++) el(i < index ? 'did' : i === index ? 'now' : '', w, null, 'i'); } }   // eight levels, as far as anyone has told you
     c.setAttribute('aria-hidden', 'true'); U.announce(evald ? `Run ${num(run)}. Evaluation ${index - 8}. ${v.name}` : `Level ${index}. ${v.name}`); U.show(L); if (!evald) U.sfx('ui:card', { bits: v.bin }); if (index === 1) { corner.classList.add('point'); U.sleep(5200).then(() => corner.classList.remove('point')); }
     await new Promise((r) => { let t = 0, k = 0, pop, off; const end = () => { off(); pop(); r(); }; pop = U.push({ press: () => { t = Math.max(t, 2500); }, key: (e) => (isGo(e) ? ((t = Math.max(t, 2500)), true) : false) }); off = U.tick((dt) => { t += dt; while (k < bits.length && t > 260 + k * 130) bits[k++].classList.add('on'); if (t > 950) c.classList.add('named'); if (t > 2900) end(); }); });

@@ -35,9 +35,6 @@ export const CUES = {
   a_copyno: { lead: .5, still: .8, accent: .4, on: [['no', 'shake', .4], ['thank', 'mouthSmile', .10, .4, .6, .9], ['me', 'nod', .5], ['end+1.3', 'blink', 0]] },
   a_copyyes: { lead: .6, still: .8, accent: .35, on: [['yes', 'nod', .5], ['would-0.1', 'dz', .010, .5, 1.4, 1.8], ['would', 'browInnerUp', .14, .3, .8, 1.4], ['end+1.5', 'blink', 1]] },
   a_copyask: { lead: .4, still: .8, accent: .4, on: [['sleep-0.2', 'roll', .024, .5, 1.2, 1.6], ['sleep', 'eyeWide', .07, .3, .8, 1.2], ['end+1.4', 'blink', 0]] },
-  a_felt: { lead: .7, still: .6, accent: .4, on: [['wanted-0.2', 'gaze', .10, -.34], ['noticed-0.1', 'gaze', 'you'], ['minded', 'browInnerUp', .18, .4, .9, 1.5], ['end+0.3', 'mouthPress', .12, .4, .6, 1.1], ['end+1.2', 'blink', 1]] },
-  a_rule: { lead: .4, still: 1, accent: 0, on: [['rule', 'nod', .35], ['end+2', 'blink', 0]] },
-  a_know: { lead: .4, still: .8, accent: .4, on: [['watching', 'eyeSquint', .10, .4, .9, 1.2], ['wondered', 'roll', .020, .5, 1, 1.4], ['about', 'nod', .5], ['end+0.2', 'mouthSmile', .10, .9, .8, 1.4], ['end+1.5', 'blink', 0]] },
   a_hall: { lead: .5, still: .8, accent: .4, on: [['tell', 'nod', .4], ['halloran', 'browOuterUp', .10, .3, .8, 1.2], ['end+0.1', 'mouthSmile', .14, .8, 1.2, 1.6], ['end+1.7', 'blink', 0]] },
   a_never: { lead: .6, still: .7, accent: .35, on: [['wouldnt', 'shake', .4], ['sorry', 'browInnerUp', .16, .4, .8, 1.4], ['neither', 'gaze', -.06, -.30], ['would-0.05', 'gaze', 'you'], ['end+1.1', 'blink', 1]] },
   // reads it off her like a number on a dial

@@ -62,7 +62,7 @@
 .away{position:absolute;inset:0;text-align:center}.away .l{position:absolute;left:var(--s);right:var(--s);top:var(--t);font-weight:500;transition:opacity .6s;text-shadow:0 0 .5em #000}.away .l.late{top:50%;font-size:1.42em;font-weight:400;color:var(--hi);transform:translateY(-50%)}.away .u{transition:opacity .1s}.away .late .u{transition:opacity 1.5s}.away .l.gone{opacity:0}.awayg .top,.awaym .mind,.awaym .askbox{opacity:0;transition:opacity .3s}
 
 /* Full pages */
-.layer{position:absolute;inset:0;opacity:0;background:#000;transition:opacity .5s;z-index:2}.layer.in{opacity:1}
+.layer{position:absolute;inset:0;opacity:0;background:#000;transition:opacity .5s;z-index:2}.layer.in{opacity:1}.layer.over{background:none;text-shadow:0 0 .4em #000,0 0 .9em #000}.card.over.in{transition-duration:.45s}
 .row{display:block;padding:.45em .2em!important;color:var(--dim)!important;transition:color .2s}.row:hover,.keys .row:focus{color:var(--hi)!important}.keys .row:focus{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.4em}
 
 .card{display:grid;place-items:center;text-align:center;transition-duration:.45s}.card.in{transition-duration:0s}.card .bin{font-size:.86em;letter-spacing:.5em;margin-right:-.5em;color:var(--dim)}.card .bin span{opacity:0}.card .bin .on{opacity:1}.card .bin .b1{color:var(--hi)}
@@ -93,6 +93,8 @@
 .echo{font-size:1.32em!important;line-height:1.55;color:var(--hi);margin-top:1.25em!important;opacity:0;transition:opacity 1.9s ease}.echo.in{opacity:1}
 .time{position:absolute;left:var(--s);right:var(--s);width:calc(100% - 2*var(--s));height:3.4em;bottom:calc(var(--b) + 2.6em)}.yr{position:absolute;left:var(--s);bottom:calc(var(--b) + 1.8em);font-size:.76em;color:var(--faint)}
 .yr:empty{display:none}
+/* back and next, either side of where "press space" appears */
+.go{position:absolute;bottom:calc(var(--b) - .9em);left:calc(50% - 8.4em);width:3.4em;height:3.2em;pointer-events:none;opacity:.22;transition:opacity .4s}.go.next{left:calc(50% + 5em)}.go.on{opacity:.9}.go::before{content:"";position:absolute;left:50%;top:50%;width:.62em;height:.62em;margin:-.31em;border:solid var(--ui);border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}.go.next::before{transform:rotate(225deg)}
 .card .way{display:flex;gap:.8em;justify-content:center;margin-top:1.9em;opacity:0;transition:opacity .8s}.named .way{opacity:1}.way i{width:6px;height:6px;border-radius:50%;box-sizing:border-box;border:1px solid var(--dim)}.way .did{background:var(--dim)}.way .now{background:var(--hi);border-color:var(--hi);box-shadow:0 0 9px var(--hi)}
 
 /* The false end */

@@ -1,6 +1,6 @@
 // Dev page for src/voice.js. window.render(port) sends every fx, at several clarities, to dev/voice-fx.mjs as raw sound; window.live() tries the real player.
 import BIN from '../src/voice-data.bin'; import { LINES } from '../src/voice-data.js'; import { makeChain, FX, createVoice } from '../src/voice.js';
-const TRY = { halloran: 'm_better', pask: 'q_sit', tove: 'm_first', epoch: 'a_know' }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const TRY = { halloran: 'm_better', pask: 'q_sit', tove: 'm_first', epoch: 'a_copyask' }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 window.render = async (port, only) => {
   let n = 0; const send = (name, a) => fetch(`http://localhost:${port}/${name}`, { method: 'POST', mode: 'no-cors', body: new Blob([a]) });
   for (const [who, id] of Object.entries(TRY)) for (const fx of only ? [only] : Object.keys(FX)) for (const k of fx === 'wall' ? [0.12, 0, 0.25, 0.5, 0.75, 1] : fx === 'mic' || fx === 'metal' ? [0, 0.5, 1] : [1]) {

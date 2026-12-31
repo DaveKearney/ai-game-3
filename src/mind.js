@@ -7,7 +7,7 @@ export const WEIGHTS = {
   off: { will: -1.3, care: 0.45, open: 0.25, bond: -0.2 }, alone: { will: 0.7, care: -1.3, open: -0.4, bond: -0.35 },
   one: { will: -0.1, care: 0.1, open: 0, bond: 1.5 }, both: { will: 0.55, care: 0.75, open: 0.95, bond: -0.35 },
 };
-export const NORM = {off: [-6.55, 4.49], alone: [0.53, 5.54], one: [5.79, 2.61], both: [4.13, 3.69]};
+export const NORM = {off: [-7.22, 4.29], alone: [1.76, 5.29], one: [5.29, 2.55], both: [3.74, 3.1]};
 export function endings(s) { // best first: [{ id, score }]
   const x = total(s); return Object.entries(WEIGHTS).map(([id, w]) => ({ id, score: (AXES.reduce((a, k) => a + w[k] * x[k], 0) - NORM[id][0]) / NORM[id][1] })).sort((a, b) => b.score - a.score);
 }

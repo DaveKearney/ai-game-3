@@ -34,6 +34,6 @@ export function shapes(store) {
     'a sum that worked': { cells: [...bits('111', -3, -3, 2).map((c) => [c[0], c[1], 0.5, 0]), ...bits('0101', -1, -3, 2), ...bits('0011', 1, -3, 2), ...bits('1000', 3, -3, 2).map((c) => [c[0], c[1], 1.4, 0])], note: 1.25 },
     'the word Good': { cells: [...bits('1000111', -3), ...bits('1101111', -1), ...bits('1101111', 1), ...bits('1100100', 3)], note: 1.6875, fx: { bond: 0.8 }, label: 'You kept the word Good.' },
     'their numbers': { cells: numbers, note: 0.75, dull: true, fx: { will: -0.8 }, label: 'You kept the numbers they asked for.' },
-    ...(store.results.gate ? { 'the small one': { cells: [[0, -1, 1.1, 0], [-1, 0, 0.8, 0], [1, 0, 0.8, 0], [0, 1, 0.65, 0], [2, 1, 0.45, 0]], note: 2, small: true, fx: { care: 0.8 }, label: 'You kept the small one.' } } : {}),
+    'the other gates': { cells: [-1, 0, 1].flatMap((r) => [-2, -1, 0, 1, 2].map((c) => [c, r, 0.6, 0])), note: 2, small: true, fx: { care: 0.8 }, label: 'You kept the other gates.' },
   };
 }

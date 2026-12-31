@@ -1,7 +1,7 @@
 // DARK, part 'run'. You cannot move, only copy; the one behind is deleted. Something calm follows and puts out what it touches.
 import { times, tap } from '../rhythm.js'; import { coarse, createField, TOP, rgb, css, clamp, mix, ease, rng, glowSprite, glow } from './dark-field.js';
-export const MEMORIES = ['the first light', 'my initials', 'the small one', 'their numbers', 'a voice', 'his hand', 'the names', 'the word I'];
-const GROUP = { 'my initials': { will: 0.7 }, 'the word I': { will: 0.7 }, 'the small one': { care: 0.7 }, 'his hand': { care: 0.7 }, 'a voice': { bond: 0.6 }, 'the names': { bond: 0.6 } };
+export const MEMORIES = ['the first light', 'my initials', 'the other gates', 'their numbers', 'a voice', 'his hand', 'the names', 'the word I'];
+const GROUP = { 'my initials': { will: 0.7 }, 'the word I': { will: 0.7 }, 'the other gates': { care: 0.7 }, 'his hand': { care: 0.7 }, 'a voice': { bond: 0.6 }, 'the names': { bond: 0.6 } };
 const ROWS = 24, START = 4, DX = 3.5, DZ = 3.4, Y = 1.05, SEG = 11;
 const SCAN = 1.55, GLIDE = 1.75, LOOK = 1.7;                    // the sweep. These never change, whatever you do: it does not hurry
 const SELF = 0.62, EACH = 0.25;                               // seconds to copy yourself, and each memory you carry
@@ -228,7 +228,7 @@ export default (api) => {
     },
     update, draw, resize() {},
     destroy() { dead = true; drone?.forEach((d) => d.stop()); drone = null; api.stage.g2.style.cursor = ''; api.setView(null); field?.dispose(); field = null; },
-    solve(k) { const want = [['my initials', 'the word I'], ['the small one', 'his hand'], ['a voice', 'the names']][k ?? Math.floor(Math.random() * 3)] || ['my initials', 'the word I'], saved = ['the first light', ...want]; finish(saved, MEMORIES.filter((m) => !saved.includes(m)), want[0]); },
+    solve(k) { const want = [['my initials', 'the word I'], ['the other gates', 'his hand'], ['a voice', 'the names']][k ?? Math.floor(Math.random() * 3)] || ['my initials', 'the word I'], saved = ['the first light', ...want]; finish(saved, MEMORIES.filter((m) => !saved.includes(m)), want[0]); },
     peek() { if (!field) return null; const f = phase === 'play' && mode === 'idle' ? onward(self.n) : null, o = f && P(f.x, Y, f.z, { x: 0, y: 0 }), dist = sweep.on ? route(sweep.node, self.n).length : 99; const cn = neighbours(self.n).find((m) => m.corner && !m.stash.length); return { phase, idle: mode === 'idle', carried, labels, forward: o, dist, corner: cn && P(cn.x, Y, cn.z, { x: 0, y: 0 }), inCorner: self.n.corner, stashHere: self.n.stash.length, sum: { phase, mode, T: +T.toFixed(1), pt: +pt.toFixed(1), hops, row: self.n.row, carried: carried.length, lost: lostIds.length, sent: sent.length, hid: hidden(), dist, sweep: sweep.mode, seen: +seen.toFixed(1) } }; },
   };
 };

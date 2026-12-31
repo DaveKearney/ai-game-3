@@ -78,5 +78,9 @@ Dave's verdicts from playing EPOCH 3, newest first. Read this before changing or
 | Gate, "Let the lights through" | Call them bits | "Let the bits through", both times it is said |
 | Place names | Say the country: Cork, Ireland | Done |
 | The sentence before each level's facts ("You sent and read bits...") | Not needed. The dates and events are enough | Cut from all eleven levels and from the Record page. The log opens on its first date |
+| Gate, the light marked STOP that kept coming back, after the zoom | Not wanted. Once the camera has pulled back, Gate is done | The whole second round is cut, with its question, Pask's question about it in level 9, and its place in Memory (now "the other gates"). Endings rebalanced |
+| Gate, the zoom out | Must be obvious that it is millions of gates, all working | The same gates all around the four, shrinking, with a true count, to millions. They go on running behind the facts and the Memory title |
+| Gate, a bar on some lights and a ring for others | Confusing: are they the same thing? | The bar is gone. Filled is 1, empty is 0, and the signs say 1 and 0 |
+| The timeline | Has to go back and forward | Two arrows under the line. They reach every fact so far, from earlier levels too, and so do the dots. The rest looks as it did |
 
-New rules: something that looks excellent is fixed without changing how it looks. If the game says a thing was marked, it was marked exactly like the others. After a big moment, never go back to an exercise already done.
+New rules: something that looks excellent is fixed without changing how it looks. If the game says a thing was marked, it was marked exactly like the others. After a big moment, never go back to an exercise already done. A level ends on its biggest moment. One mark, one meaning, and only marks the real thing has.
