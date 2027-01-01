@@ -2,6 +2,7 @@
 import { card, record, game, amb, view } from './dsl.js';
 export default [
   view('black'), amb('void', 0.4),
-  game('gate', {}),                                                            // -> { fx: {} }
-  record(1), card(2),
+  game('gate', { part: 'gates' }),                                             // -> { fx: {} }
+  record(1, 0, 2),                                                             // Boole, straight after his rules, and Shannon, who made circuits of them
+  game('gate', { part: 'circuit' }), record(1, 2), card(2),
 ];

@@ -1,35 +1,53 @@
-// The crowd: gates as far as anyone can see, every one of them opening and closing. GATE pulls the camera back into it, and it goes on
-// running behind the log and the next level's title. One shader, so millions of gates cost the same as ten.
-import * as THREE from 'three'; import { calm } from './calm.js';
-export const LAST = 0.35;                                                    // how wide one gate is, in pixels, at the far end of the pull back
-const FRAG = `precision highp float; uniform vec2 uRes; uniform float uDpr, uCell, uT, uA, uHole, uDim, uSlow;
-  float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-  float val(vec2 id, float n) { return step(.5, h1(id + n * vec2(17.13, 9.71))); }
-  // One size of gate, c pixels wide. A light comes in from the left, the gate decides, and what it decides goes on to the next one.
-  float gates(vec2 p, float c, float beat) {
-    vec2 id = floor(p / c), q = (fract(p / c) - .5) * c; float tau = beat - length((id + .5) * c) / uRes.y * 1.1, n = floor(tau), f = fract(tau), came = val(id - vec2(1., 0.), n - 1.), goes = val(id, n);
-    float open = goes * smoothstep(.28, .42, f) * (1. - smoothstep(.74, .95, f)), gap = c * (.015 + .085 * open), lw = clamp(c * .012, .55, 1.3), near = smoothstep(7., 26., c);
-    float post = (1. - smoothstep(lw, lw + .9, abs(q.x))) * smoothstep(gap - .6, gap + .6, abs(q.y)) * (1. - smoothstep(c * .3 - .8, c * .3 + .8, abs(q.y)));
-    float o = post * mix(.1 + 1.1 * open, .5 + .45 * open, near) + near * .1 * (1. - smoothstep(.3, 1.2, abs(q.y)));
-    float r = max(1., c * .026), xi = mix(-.5, -.035, min(1., f / .4)) * c, xo = mix(0., .5, clamp((f - .4) / .6, 0., 1.)) * c;
-    float di = length(q - vec2(xi, 0.)), d2 = length(q - vec2(xo, 0.)), ai = came * smoothstep(0., .06, f) * (1. - smoothstep(.4, .56, f)), ao = goes * step(.4, f) * (1. - smoothstep(.93, 1., f));
-    o += mix(.35, 1., near) * (ai * (1. - smoothstep(r - .5, r + .6, di)) + ao * (1. - smoothstep(r - .5, r + .6, d2)));
-    o += near * .5 * (ai * exp(-di * di / (r * r * 7.)) + ao * exp(-d2 * d2 / (r * r * 7.)));
-    return o + open * .16 * exp(-dot(q, q) / (c * c * .06)); }
-  void main() {
-    vec2 p = gl_FragCoord.xy / uDpr - uRes * .5; float beat = uT * uSlow + 40., tau = beat - length(p) / uRes.y * 1.1;
-    float L = max(0., log2(3.4 / uCell)), l0 = floor(L), k = smoothstep(.25, .75, L - l0), o = gates(p, uCell * exp2(l0), beat); if (k > 0.) o = mix(o, gates(p, uCell * exp2(l0 + 1.), beat), k);
-    // from far enough back they are set out in blocks, some of them busier than others, as on a real chip
-    float far = 1. - smoothstep(.6, 5., uCell); if (far > 0.) { vec2 w = p / uCell + 77.; for (int i = 0; i < 2; i++) { float s = i == 0 ? 128. : 512.; vec2 e = (.5 - abs(fract(w / s) - .5)) * s * uCell; float edge = smoothstep(.4, i == 0 ? 1.8 : 3.4, min(e.x, e.y)), busy = mix(h1(floor(w / s) + floor(tau) * 3.), h1(floor(w / s) + floor(tau + 1.) * 3.), smoothstep(.6, 1., fract(tau))); o *= mix(1., edge * (i == 0 ? .45 + 1.1 * busy : .6 + .7 * busy), far * smoothstep(8., 26., s * uCell)); } }
-    vec2 g = abs(p) / uCell; float r = length(max(g - vec2(1.7, .9), 0.)); o *= 1. - uHole * (1. - smoothstep(.75, 1.25, r));   // the four gates being worked stand here
-    vec2 t = (p - vec2(0., uRes.y * .1)) / (uRes * vec2(.56, .4)); o *= mix(1., .42 * mix(.12, 1., smoothstep(.55, 1.15, length(t))), uDim) * mix(1., .22 + .78 * smoothstep(130., 210., p.y + uRes.y * .5), uDim);     // darker where the words are, and along the line of time
-    gl_FragColor = vec4(vec3(1., .98, .94) * min(1., o) * uA, 1.); }`;
+// The crowd: millions of gates, every one of them working. GATE ends by going up from the player's own four until they are part of a chip, in its case, on a board.
+// It is one real camera over one real scene, in millimetres, and nothing is swapped on the way: the chip (crowd-die.js) is the same drawing one and a half million times,
+// and the board (crowd-board.js) has been lying there in the dark from the start. The light comes up as the camera does.
+// It goes on running behind the log, and toMemory() goes in to the memory on the board for the next level's title.
+import * as THREE from 'three'; import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'; import { calm } from './calm.js';
+import { createDie, DIE } from './crowd-die.js'; import { createBoard, studio, FLOOR, STICK } from './crowd-board.js';
+const FOV = 26, TAN = Math.tan(FOV * Math.PI / 360), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
+const quad = (uniforms, frag) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, { value: v }])), vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 u;\n' + frag, depthTest: false, depthWrite: false }));
 export function createCrowd(stage) {
-  const u = { uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uCell: { value: 200 }, uT: { value: 0 }, uA: { value: 0 }, uHole: { value: 1 }, uDim: { value: 0 }, uSlow: { value: 0.62 } };
-  const geo = new THREE.PlaneGeometry(2, 2), mat = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: FRAG }), mesh = new THREE.Mesh(geo, mat), scene = new THREE.Scene(); mesh.frustumCulled = false; scene.add(mesh);
-  let dimTo = 0, drift = false;
-  return { key: 'crowd', scene, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), u,
-    update(dt) { u.uRes.value.set(stage.w, stage.h); u.uDpr.value = stage.dpr; u.uT.value += dt; u.uDim.value += (dimTo - u.uDim.value) * (1 - Math.exp(-dt * 2.2)); if (drift && !calm({ stage })) u.uCell.value = Math.max(0.12, u.uCell.value * Math.exp(-dt * 0.012)); },
-    behind() { dimTo = 1; drift = true; },                                   // words are coming: step back, and keep going very slowly
-    dispose() { geo.dispose(); mat.dispose(); } };
+  const R = stage.renderer, small = Math.min(stage.w, stage.h) < 600, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.001, 10), die = createDie(), board = createBoard(R, small), env = studio(R), u = die.u; scene.add(die.mesh, board.root); scene.environment = env.texture; scene.background = new THREE.Color(0); u.uSun.value.set(-0.5, 0.75, -0.55).normalize();
+  const rt = (o) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...o }), main = rt({ depthBuffer: true, samples: stage.dpr > 1.4 ? 2 : 4 }), b = [0, 1, 2, 3].map(() => [rt(), rt()]); main.depthTexture = new THREE.DepthTexture(4, 4); main.depthTexture.type = THREE.UnsignedIntType;
+  const down = quad({ t: null, px: new THREE.Vector2() }, 'uniform sampler2D t; uniform vec2 px; void main() { vec3 c = vec3(0.); c += min(texture2D(t, u + px).rgb, 8.) + min(texture2D(t, u - px).rgb, 8.) + min(texture2D(t, u + px * vec2(1., -1.)).rgb, 8.) + min(texture2D(t, u + px * vec2(-1., 1.)).rgb, 8.); gl_FragColor = vec4(c * .25, 1.); }');
+  const blur = quad({ t: null, d: new THREE.Vector2() }, 'uniform sampler2D t; uniform vec2 d; void main() { vec3 c = texture2D(t, u).rgb * .227; c += (texture2D(t, u + d * 1.3846).rgb + texture2D(t, u - d * 1.3846).rgb) * .3162 + (texture2D(t, u + d * 3.2308).rgb + texture2D(t, u - d * 3.2308).rgb) * .0703; gl_FragColor = vec4(c, 1.); }');
+  const out = quad({ t: null, d: null, b0: null, b1: null, b2: null, b3: null, res: new THREE.Vector2(), nf: new THREE.Vector2(), focus: 1, lens: 0, bloom: 0, dim: 0, foot: 0, seed: 0, film: 0 }, `uniform sampler2D t, d, b0, b1, b2, b3; uniform vec2 res, nf; uniform float focus, lens, bloom, dim, foot, seed, film;
+    float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    void main() { vec3 c = texture2D(t, u).rgb, s0 = texture2D(b0, u).rgb, s1 = texture2D(b1, u).rgb, s2 = texture2D(b2, u).rgb, s3 = texture2D(b3, u).rgb;
+      if (lens > 0.) { float z = texture2D(d, u).x * 2. - 1.; z = 2. * nf.x * nf.y / (nf.y + nf.x - z * (nf.y - nf.x)); float k = clamp(abs(z - focus) / z * lens, 0., 1.); c = mix(c, s0, smoothstep(.04, .3, k)); c = mix(c, s1, smoothstep(.3, 1., k)); }
+      c += bloom * (max(s1 - .12, 0.) * .10 + max(s2 - .08, 0.) * .14 + s3 * .10);
+      vec2 p = (u - .5) * res, e = (p - vec2(0., res.y * .1)) / (res * vec2(.56, .4)); float v = length((u - .5) * vec2(1., .9)); c *= mix(1., 1. - .55 * smoothstep(.3, .78, v), film); c *= 1. - foot * .62 * smoothstep(.3, .02, u.y);
+      c *= mix(1., mix(.018, .5, smoothstep(.72, 1.45, length(e))) * (.35 + .65 * smoothstep(130., 230., u.y * res.y)), dim);          // darker where the words are, and along the line of time
+      c = mix(c, c / (1. + max(c - .55, 0.) * .9), 1.); vec3 g = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(g + (h(gl_FragCoord.xy + seed) - .5) * mix(1. / 255., .016, film * .7), 1.); }`);
+  const O = out.material.uniforms; let W = 0, H = 0;
+  const size = () => { const k = stage.dpr < 1.4 ? 1.5 : 1, w = Math.round(stage.w * stage.dpr * k), h = Math.round(stage.h * stage.dpr * k);   /* a coarse screen gets half as many dots again, drawn and averaged: the gold wires are thinner than its own */ if (w === W && h === H) return; W = w; H = h; main.setSize(w, h); b.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))))); };
+  // ---- where the camera is. p: 0 on the player's four gates, 1 at rest over the board
+  let have = '', p = 0, tilePx = 1000, dimTo = 0, dim = 0, near = 0, t = 0, rest = 0, foot = 0; const eye = new THREE.Vector3(), aim = new THREE.Vector3(), to = new THREE.Vector3(), tall = () => smooth((stage.h / stage.w - 0.8) / 0.9);
+  function look() {
+    const T = tall(), d0 = stage.h / tilePx * u.uUnit.value / (2 * TAN), wide = mix(84, 52, T), d1 = Math.max(wide / (stage.w / stage.h), 74) / (2 * TAN), L = Math.log(d1 / d0), d = d0 * Math.exp(L * p), chip = DIE * 0.75 / (2 * TAN), s = Math.log(d / chip), e = Math.log(d1 / chip);   // s: 0 when the chip fills the picture
+    const lean = smooth((s + 2.6) / (e + 2.6)), still = calm({ stage }) ? 0 : 1; let pitch = mix(90, mix(47, 52, T), lean), yaw = mix(0, -17, lean) + still * rest * 1.6 * Math.sin(t * 0.07), dist = d; to.set(mix(13, 4, T), 0, mix(-11, -14, T)).multiplyScalar(smooth((s - 0.25) / (e - 0.25))); to.z += 1.7 * Math.exp(-((s - 0.45) ** 2) / 0.35);
+    const k = near ? smooth(near) : 0; if (k) { pitch = mix(pitch, 17, smooth(k * 1.1)); yaw = mix(yaw, mix(-24, -16, T), k); dist = Math.exp(mix(Math.log(d), Math.log(mix(112, 120, T)), k)); to.lerp(aim.set(STICK.x - 4, FLOOR + 15, STICK.z), k); }
+    const a = pitch * Math.PI / 180, y = yaw * Math.PI / 180; eye.set(Math.sin(y) * Math.cos(a), Math.sin(a), Math.cos(y) * Math.cos(a)); camera.position.copy(to).addScaledVector(eye, dist); camera.up.set(Math.sin(-y) * Math.sin(a), Math.cos(a) + 1e-9, -Math.cos(y) * Math.sin(a)); camera.up.normalize(); camera.near = dist * 0.15; camera.far = dist * 6; camera.aspect = stage.w / stage.h; camera.lookAt(to); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    // light: none at first, when it is a drawing; then metal; then the board
+    const rise = smooth((s + 2.2) / 2.4), lamp = smooth((s + 0.9) / 2.1), px = stage.h / (2 * d * TAN) * u.uUnit.value * die.plan?.ch;   // px: how tall one circuit is on the screen
+    u.uWake.value = 0.1 + p * 55 + (p * 14) ** 4; u.uSpan.value = dist * 4 / u.uUnit.value; u.uEye.value.copy(camera.position); u.uLight.value = rise * 1.25; u.uGain.value = mix(5.5, 1, smooth(Math.log2(Math.max(px, 1) / 24) / 4.4)) * (1 + 1.5 * smooth((s - 0.1) / (e - 0.1))); board.root.visible = s > -1.2; board.key.intensity = 3 * lamp; scene.environmentIntensity = 0.95 * lamp;
+    O.focus.value = dist; O.lens.value = 1.4 * smooth((s - 0.2) / (e - 0.2)) + k * 1.2; O.bloom.value = mix(0.25, 1, rise) * smooth(p * 12); O.film.value = lamp; O.nf.value.set(camera.near, camera.far);
+  }
+  const ray = new THREE.Vector3(), C = { key: 'crowd', scene, camera, u,
+    // the drawing it is made of, from gate-draw.js, and how wide that is on the screen now
+    fit(tile) { if (have === tile.key) return; have = tile.key; tilePx = tile.px; die.fit(tile, Math.min(16, R.capabilities.getMaxAnisotropy())); },
+    rise(v) { p = v; },
+    // how many gates can be seen from here (one that is only half in the picture does not count): the picture is cut into strips, and the copies that stand in each are counted
+    gates() { const P = die.plan; if (!P) return 4; look(); const hit = (x, y) => { ray.set(x, y, 0.5).unproject(camera).sub(camera.position); const k = -camera.position.y / ray.y; return [(camera.position.x + ray.x * k) / P.unit, (camera.position.z + ray.z * k) / P.unit]; }; let n = 0; const S = 48, ix = 0.15, iy = 0.18 / S; for (let i = 0; i < S; i++) { const y0 = i / S * 2 - 1, y1 = (i + 1) / S * 2 - 1, a = hit(-1, (y0 + y1) / 2), c = hit(1, (y0 + y1) / 2), m = [hit(0, y0), hit(0, y1)], X = (v) => v / 1.16 + P.mx + 0.5, Y = (v) => v / P.ch + P.my + 0.5; const z = [m[0][1], m[1][1]].sort((q, r) => q - r); n += P.count(X(Math.min(a[0], c[0])) + ix, Y(z[0]) + iy, X(Math.max(a[0], c[0])) - ix, Y(z[1]) - iy); } const w = u.uWake.value; return Math.max(4, Math.min(n, 1 + Math.floor(3.14 * w * w / (1.16 * P.ch)), P.count(0, 0, P.cols, P.rows)) * 4); },
+    update(dt) { t += dt; u.uT.value += dt; if (board.root.visible) board.tick(dt, !!calm({ stage })); dim += (dimTo - dim) * (1 - Math.exp(-dt * 1.8)); foot += ((dimTo ? 0 : smooth((p - 0.55) * 4)) - foot) * (1 - Math.exp(-dt * 3)); if (p > 0.97) rest += (1 - rest) * (1 - Math.exp(-dt * 0.4)); if (near) near = calm({ stage }) ? 1 : Math.min(1, near + dt / 4.6); },
+    render(r, dt) { if (!die.plan) return; size(); look(); O.dim.value = dim; O.foot.value = foot; O.seed.value = (O.seed.value + 7.31) % 311; O.res.value.set(stage.w, stage.h);
+      const tone = r.toneMapping; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(main); r.clear(); r.render(scene, camera); let src = main.texture, w = W, h = H;
+      b.forEach(([x, y], i) => { const D = down.material.uniforms, B = blur.material.uniforms; D.t.value = src; D.px.value.set(0.5 / w, 0.5 / h); r.setRenderTarget(x); down.render(r); w = x.width; h = x.height; B.t.value = x.texture; B.d.value.set(1 / w, 0); r.setRenderTarget(y); blur.render(r); B.t.value = y.texture; B.d.value.set(0, 1 / h); r.setRenderTarget(x); blur.render(r); src = x.texture; });
+      O.t.value = main.texture; O.d.value = main.depthTexture; for (let i = 0; i < 4; i++) O['b' + i].value = b[i][0].texture; r.setRenderTarget(null); out.render(r); r.toneMapping = tone; },
+    // everything is drawn once, small, while the screen is dark, so that nothing stops for breath on the way up
+    warm() { const a = [u.uA.value, p]; for (const v of [1, 0]) { p = v; C.render(R, 0); } [u.uA.value, p] = a; R.setRenderTarget(null); R.clear(); },
+    behind() { dimTo = 1; },                                                 // words are coming: the light goes down where they stand
+    toMemory() { near = 1e-6; dimTo = 0.55; },                               // the next title is MEMORY: go in to the memory
+    dispose() { die.dispose(); board.dispose(); env.dispose(); main.depthTexture.dispose(); main.dispose(); b.flat().forEach((x) => x.dispose()); for (const q of [down, blur, out]) { q.material.dispose(); q.dispose(); } } };
+  return C;
 }

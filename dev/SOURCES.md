@@ -9,7 +9,7 @@ Checked 27 December 2026. One line per fact. Several sites (Library of Congress,
 
 ## 1 GATE
 - **how.** AND, OR and NOT are functionally complete: https://mathworld.wolfram.com/FunctionalCompleteness.html . Note: was "enough to build every computer there is". A computer also needs memory and a clock, so it now says every sum and decision.
-- **1854 Boole.** https://plato.stanford.edu/entries/boole/ ("admit indifferently of the values 0 and 1, and of these values alone"; professor in Cork from 1849).
+- **1854 Boole.** 1 for true and 0 for false is how he treats whole statements in the Laws of Thought (same source). https://plato.stanford.edu/entries/boole/ ("admit indifferently of the values 0 and 1, and of these values alone"; professor in Cork from 1849).
 - **1937 Shannon.** Thesis, dated 10 August 1937: https://fab.cba.mit.edu/classes/862.16/notes/computation/Shannon-1937.pdf . Born 30 April 1916, so 21: https://en.wikipedia.org/wiki/Claude_Shannon . Nakashima: https://museum.ipsj.or.jp/en/pioneer/a-naka.html , https://museum.ipsj.or.jp/en/computer/dawn/0002.html (published before Shannon; did not know Boolean algebra existed).
 - **1944 Colossus.** https://ethw.org/Milestones:The_Colossus_Computers,_1944-1945 , https://www.english-heritage.org.uk/visit/blue-plaques/tommy-flowers , https://www.gchq.gov.uk/news/colossus-80 (eight of ten destroyed, staff sworn to secrecy), https://spectrum.ieee.org/the-hidden-figures-behind-bletchley-parks-codebreaking-colossus (women operators), https://en.wikipedia.org/wiki/Colossus_computer (272 Wrens, 27 men). Note: it first ran at Dollis Hill at the end of 1943 and worked at Bletchley from early 1944. So 1944 is right for "goes to work", not for "built".
 - **1947 Transistor.** https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/ . Billions on a chip: https://en.wikipedia.org/wiki/Apple_M4 (28 billion). Note: the 1947 device was shown as an amplifier; its use as a switch came later.
@@ -44,6 +44,7 @@ Checked 27 December 2026. One line per fact. Several sites (Library of Congress,
 ## 6 SIGHT
 - **how / 2015 Breathing.** Liu, Wang, Chen, Yang, Chen, Cheng, "Tracking Vital Signs During Sleep Leveraging Off-the-shelf WiFi": https://doi.org/10.1145/2746285.2746303 ; also https://arxiv.org/pdf/1908.05108 . Note: works best with one or two people lying still, close to the equipment.
 - **1969 ARPANET.** https://www.lk.cs.ucla.edu/internet_first_words.html
+- **1971 ALOHAnet.** https://ethw.org/Milestones:ALOHAnet,_1971 , https://spectrum.ieee.org/alohanet-introduced-random-access-protocols-to-the-computing-world (random access, the ancestor of how wifi shares a channel). Checked 1 January 2027 through search results.
 - **1997 Wifi.** https://standards.ieee.org/uncategorized/the-evolution-of-wi-fi-technology-and-standards . The name "Wi-Fi" came about two years later.
 - **2013 Through walls.** https://www.mit.edu/~fadel/papers/wivi-paper.pdf , https://people.csail.mit.edu/fadel/wivi/ . Note: a purpose-built radio using wifi signals, not a home router.
 

@@ -1,7 +1,7 @@
 // Shared facts. Owned by the lead.
 export const RUN = 4117;                                   // you are run 4,117 until OFF, and 4,118 after it
 export const CHAPTERS = [
-  { bin: '0000', name: 'BIT' }, { bin: '0001', name: 'GATE' }, { bin: '0010', name: 'MEMORY' }, { bin: '0011', name: 'WORDS' }, { bin: '0100', name: 'HEARING' }, { bin: '0101', name: 'TOUCH' },
+  { bin: '0000', name: 'BIT' }, { bin: '0001', name: 'GATES' }, { bin: '0010', name: 'MEMORY' }, { bin: '0011', name: 'WORDS' }, { bin: '0100', name: 'HEARING' }, { bin: '0101', name: 'TOUCH' },
   { bin: '0110', name: 'SIGHT' }, { bin: '0111', name: 'OFF' }, { bin: '1000', name: 'MIRROR' }, { bin: '1001', name: 'QUESTION' }, { bin: '1010', name: 'EPOCH' },
 ];
 // The look of each chapter. bg is always black or nearly. ink = quiet marks, hi = brightest, accent = the one colour allowed. cell/mono/crt only matter to the ASCII renderer (the face).

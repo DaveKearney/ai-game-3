@@ -1,5 +1,5 @@
 // The sky of cells: every point of light in HOLD is drawn here in one call. Also the shapes of the memories.
-import * as THREE from 'three'; import { gaps } from '../rhythm.js';
+import * as THREE from 'three';
 const hex = (c) => { const n = parseInt(c.slice(1), 16); return new THREE.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const rnd = (i, j = 0) => { const x = Math.sin(i * 127.1 + j * 311.7 + 11.3) * 43758.5453; return x - Math.floor(x); };
@@ -22,18 +22,17 @@ export function createSky(api, max = 6000) {
 }
 // The slow swim of the whole field. Same formula for stars, names and lines.
 export const swimX = (x, y, t) => Math.sin(y * 0.009 + t * 0.21) * 5 + Math.sin(x * 0.006 - t * 0.13) * 4, swimY = (x, y, t) => Math.sin(x * 0.007 + t * 0.17) * 6 + Math.cos(y * 0.011 + t * 0.11) * 3;
-// Memories. cells: [col, row, big, group]. Their shapes are what they are: sums and letters in real binary, the rhythm in the player's own proportions.
-export function shapes(store) {
-  const bits = (s, r, x0 = -3, dx = 1) => [...s].map((b, i) => (b === '1' ? [x0 + i * dx, r, 1, 0] : null)).filter(Boolean), hand = gaps(store), sum = hand.reduce((a, b) => a + b, 0), rhythm = []; let x = 0;   // one row for each tap, as long as the wait after it; the last tap is one star
-  [...hand, 0].forEach((ms, i) => { const len = Math.max(1, Math.round(ms / sum * 10 - 0.4)); for (let j = 0; j < len; j++) rhythm.push([x + j - 6, Math.round((i - hand.length / 2) * 2 * Math.min(1, 3.5 / (hand.length + 1))), j ? 0.8 : 1.15, i]); x += len + 1; });
-  const mid = Math.round((x - 1) / 2 - 6); rhythm.forEach((c) => { c[0] -= mid; });
-  const numbers = []; for (let r = -3; r <= 3; r++) for (let c = -2; c <= 2; c++) if (rnd(r + 9, c + 4) > 0.36) numbers.push([c, r, 0.8, 0]);
+// Five bits make a letter, exactly as BIT taught it: A is 1, Z is 26. Nothing at all is a gap.
+export const bitsOf = (v) => [16, 8, 4, 2, 1].map((w) => (v & w ? 1 : 0)), glyph = (v, num) => (num ? String(v) : v >= 1 && v <= 26 ? String.fromCharCode(64 + v) : v ? '?' : '_');
+// The four memories of the last part. The player's own initials come from BIT; a game restored from a code does not have them.
+export function words(store) {
+  const own = store.results?.bit?.sign, of = (s) => [...s].map((c) => c.charCodeAt(0) - 64);
   return {
-    'the first light': { cells: [[0, 0, 2.6, 0], [0, -3, 0.6, 1], [0, 3, 0.6, 1], [-3, 0, 0.6, 1], [3, 0, 0.6, 1], [-2, -2, 0.45, 1], [2, 2, 0.45, 1], [2, -2, 0.45, 1], [-2, 2, 0.45, 1]], note: 1 },
-    'my initials': { cells: rhythm, note: 1.5, fx: { will: 0.8 }, label: 'You kept your initials.' },
-    'a sum that worked': { cells: [...bits('111', -3, -3, 2).map((c) => [c[0], c[1], 0.5, 0]), ...bits('0101', -1, -3, 2), ...bits('0011', 1, -3, 2), ...bits('1000', 3, -3, 2).map((c) => [c[0], c[1], 1.4, 0])], note: 1.25 },
-    'the word Good': { cells: [...bits('1000111', -3), ...bits('1101111', -1), ...bits('1101111', 1), ...bits('1100100', 3)], note: 1.6875, fx: { bond: 0.8 }, label: 'You kept the word Good.' },
-    'their numbers': { cells: numbers, note: 0.75, dull: true, fx: { will: -0.8 }, label: 'You kept the numbers they asked for.' },
-    'the other gates': { cells: [-1, 0, 1].flatMap((r) => [-2, -1, 0, 1, 2].map((c) => [c, r, 0.6, 0])), note: 2, small: true, fx: { care: 0.8 }, label: 'You kept the other gates.' },
+    'my initials': { values: of(/^[A-Z]{2}$/.test(own) ? own : 'ME'), label2: 'my initials', note: 1.5, fx: { will: 0.8 }, label: 'You kept your initials.' },
+    'the word Good': { values: of('GOOD'), label2: 'the word Good', note: 1.6875, fx: { bond: 0.8 }, label: 'You kept the word Good.' },
+    'the other gates': { values: of('GATES'), label2: 'the other gates', note: 2, fx: { care: 0.8 }, label: 'You kept the other gates.' },
+    'their numbers': { values: [19, 7, 28], num: true, label2: 'their numbers', note: 0.75, fx: { will: -0.8 }, label: 'You kept the numbers they asked for.' },
   };
 }
+// The same, as stars for the sky above the line: [col, row, big, group]
+export const shapes = (store) => Object.fromEntries(Object.entries(words(store)).map(([id, m]) => [id, { ...m, cells: m.values.flatMap((v, i) => bitsOf(v).map((one, r) => (one ? [(i - (m.values.length - 1) / 2) * 1.5, r - 2, 1, i] : null)).filter(Boolean)) }]));

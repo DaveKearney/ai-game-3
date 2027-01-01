@@ -1,5 +1,5 @@
 // The way in, and the quiet menu.
-import { el, button, num, isGo } from './ui-core.js'; import { RUN } from './config.js';
+import { el, button, num, isGo } from './ui-core.js'; import { RUN, CHAPTERS } from './config.js'; import { bonusMenu } from './bonus/index.js';
 export function createTitle(U, R) {
   const S = U.settings, flip = (k, b, text) => { S[k] = !S[k]; U.apply(); b.textContent = text(); U.sfx('ui:pick', {}); };
   const words = { sound: () => (S.sound ? 'sound on' : 'sound off'), calm: () => (S.calm ? 'less motion' : 'full motion'), big: () => (S.big ? 'larger text' : 'normal text') };
@@ -9,8 +9,8 @@ export function createTitle(U, R) {
   function title({ run = 4117, check, kept } = {}) {
     document.title = 'EPOCH'; U.root.classList.add('titling'); const L = el('layer title', U.root), light = el('light', L), mid = el('mid', L), h = el('name', mid, null, 'h1'); h.setAttribute('aria-label', 'EPOCH'); for (const c of 'EPOCH') el('', h, c, 'span').setAttribute('aria-hidden', 'true');
     const main = el('main', mid), go = button('row begin', main, kept ? 'Continue' : 'Start'), num1 = el('run', L, num(run)); num1.setAttribute('aria-label', `Run ${num(run)}`); const foot = el('foot', L), warn = el('warn', foot, null, 'div'); el('', warn, 'Headphones, if you have them. In the dark, if you can.', 'p');
-    const opts = el('opts', foot), codeB = button('row', opts, 'restore code'); if (kept) { el('where', go, `level ${kept.chapter}, ${kept.name.toLowerCase()}`, 'span'); R.see(kept.chapter); } else if (run > RUN) R.see(99);   // a finished game has read it all
-    const againB = kept ? button('row', main, 'Start again') : null, recB = R.seen ? button('row', main, 'The record') : null; toggle(opts, 'sound'); toggle(opts, 'calm'); toggle(opts, 'big'); el('light2', light); U.show(L);
+    const opts = el('opts', foot), codeB = button('row', opts, 'restore code'); if (kept) { el('where', go, `${CHAPTERS[kept.chapter].bin} ${kept.name.toLowerCase()}`, 'span'); R.see(kept.chapter); } else if (run > RUN) R.see(99);   // a finished game has read it all
+    const againB = kept ? button('row', main, 'Start again') : null, recB = R.seen ? button('row', main, 'The record') : null; toggle(opts, 'sound'); toggle(opts, 'calm'); toggle(opts, 'big'); const bonusB = button('row', el('bonus', foot), 'Bonus'); el('light2', light); U.show(L);
     return new Promise((res) => {
       let shown = false, leaving = false, t0 = U.real, moved = 0, sub = null, pop; const reveal = () => { if (shown) return; shown = U.real || 1; L.classList.add('told'); U.sfx('ui:open'); };
       const off = U.tick(() => { if (!shown && U.real - t0 > 6500) reveal(); }), mm = (e) => { if (e.pointerType === 'touch') return; moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (moved > 24 && U.real - t0 > 700) reveal(); }; window.addEventListener('pointermove', mm);
@@ -21,6 +21,7 @@ export function createTitle(U, R) {
       againB?.addEventListener('click', () => { if (againB.dataset.sure) return end({}); againB.dataset.sure = 1; againB.textContent = 'Start again and lose your place?'; }); againB?.addEventListener('blur', () => { delete againB.dataset.sure; againB.textContent = 'Start again'; });   // the old place goes when the new game reaches level 1
       const closeSub = () => { sub?.pop(); U.fadeOut(sub?.el, 300); const b = sub?.from; sub = null; L.classList.remove('under'); b?.focus({ preventScroll: true }); };
       recB?.addEventListener('click', () => { L.classList.add('under'); const r = R.reread(U.root, closeSub); sub = { el: r.el, from: recB, pop: U.push({ key: r.key, esc: closeSub }) }; });
+      bonusB.addEventListener('click', () => { L.classList.add('under'); const r = bonusMenu(U, U.root, closeSub, arrows); sub = { el: r.el, from: bonusB, pop: U.push({ key: r.key, esc: closeSub }) }; });
       codeB.addEventListener('click', () => { L.classList.add('under'); const p = el('page code', U.root), f = el('', p, null, 'form'), lab = el('', f, 'Restore code', 'label'), i = el('', f, null, 'input'), say = el('say', f, '', 'p'), row = el('two', f), ok = el('row', row, 'carry on', 'button'); ok.type = 'submit'; button('row', row, 'back', closeSub);
         i.id = 'e3code'; lab.htmlFor = i.id; Object.assign(i, { autocomplete: 'off', spellcheck: false, maxLength: 24, placeholder: '00000-00000-00000' }); i.setAttribute('autocapitalize', 'characters'); i.setAttribute('autocorrect', 'off'); say.setAttribute('role', 'status');
         i.addEventListener('input', () => { const at = i.selectionStart === i.value.length, v = i.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15); if (at) i.value = v.replace(/(.{5})(?=.)/g, '$1-'); say.textContent = ''; });

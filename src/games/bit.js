@@ -75,7 +75,7 @@ export default (api) => {
       if (down) { cut(); await until(() => !down); await wait(0.9); }
       onDown = null; light(1);
       { // it waits for you
-        api.hint(null); const t0 = t; await until(() => down, again ? 5 : 9); if (!down && !again) api.hint('Press any key, or touch the screen.'); if (!again) await until(() => down);
+        api.hint(null); const t0 = t; await until(() => down, again ? 5 : 2.5); if (!down && !again) api.hint('Press any key, or touch the screen.'); if (!again) await until(() => down);
         if (down) { warm(i); const h = t; await until(() => !down, 2.4); if (t - h < 0.25) await wait(0.25); step(); } light(0); api.hint(null); if (again && i === 0 && t - t0 < 0.1) await wait(0.3);
       }
       onDown = () => { if (!L.on) cut(); };                         // pressing in the dark
@@ -85,18 +85,18 @@ export default (api) => {
   // Two: on or off, and nothing in between. bits: a string of 1 and 0. A phrase with a mistake in it comes round again, a little slower.
   async function ride(bits, { goes = 3, first = false, hint = null, onCell, mine = false } = {}) {
     for (let go = 0; go < goes; go++) {
-      const { v, far } = pace(), list = [...bits]; Object.assign(lane, { cells: list.map((x, k) => ({ a: k * CELL, one: x === '1', s: 0, hit: false })), now: -far / v - 0.15, rate: [1, 0.85, 0.72][go] ?? 0.72, want: 1, wrong: 0, first: first && go === 0, onCell }); lane.bars = lane.cells.filter((x) => x.one).map((x) => ({ a: x.a, b: x.a + DOT, s: 0, cell: x }));
+      const { v, far } = pace(), list = [...bits]; Object.assign(lane, { cells: list.map((x, k) => ({ a: k * CELL, one: x === '1', s: 0, hit: false })), now: -far / v - 0.15, rate: [1, 0.85, 0.72][go] ?? 0.72, want: 1, wrong: 0, why: null, first: first && go === 0, onCell }); lane.bars = lane.cells.filter((x) => x.one).map((x) => ({ a: x.a, b: x.a + DOT, s: 0, cell: x }));
       await until(() => !down); api.hint(hint); stage = 'lane'; let n = 0; onUp = null;
       onDown = () => { const b = lane.bars.filter((x) => x.s === 0 && lane.now > x.a - EARLY && lane.now < x.a + LATE)[0]; if (b) { b.s = 2; L.tap = 1; if (mine) { tapNote(0, 1); L.flare = 0.6; } else { tone({ freq: 220, dur: 0.1, vol: 0.1, attack: 0.01, release: 0.14 }); warm(n++); } return; }
-        const z = lane.cells.find((x) => !x.one && Math.abs(lane.now - x.a) < CELL / 2); if (z && !z.hit) { z.hit = true; lane.wrong++; } cut(); };
+        const z = lane.cells.find((x) => !x.one && Math.abs(lane.now - x.a) < CELL / 2); const soon = lane.bars.find((x) => x.s === 0 && lane.now <= x.a - EARLY && lane.now > x.a - 0.5); if (z && !z.hit) { z.hit = true; lane.wrong++; } lane.why ||= soon ? 'Too early.' : z ? 'That was a 0. Wait.' : null; cut(); };
       await until(() => lane.now > (list.length - 1) * CELL + 0.5); onDown = null; stage = '';
-      const ok = !lane.wrong; if (ok || go === goes - 1) { api.hint(null); await wait(0.35); return ok; } await wait(0.5);
+      const ok = !lane.wrong; if (ok || go === goes - 1) { api.hint(null); await wait(0.35); return ok; } api.hint(lane.why ? `${lane.why} Again.` : 'Again.'); hint = null; await wait(1.5);
     }
   }
   function laneStep(dt) {
     if (stage !== 'lane') { if (lane.rate) lane.now += dt * lane.rate; return; }
     const f = lane.bars[0]; let to = lane.now + dt * lane.rate; lane.stuck = !!(lane.first && f.s === 0 && to >= f.a); if (lane.stuck) to = f.a; lane.now = to;      // the very first one stops at the light and waits
-    for (const b of lane.bars) if (b.s === 0 && !lane.stuck && lane.now > b.a + LATE) { b.s = 3; lane.wrong++; cut(); }
+    for (const b of lane.bars) if (b.s === 0 && !lane.stuck && lane.now > b.a + LATE) { b.s = 3; lane.wrong++; lane.why ||= 'Too late.'; cut(); }
     L.on = lane.bars.some((b) => b.s === 0 && lane.now >= b.a && lane.now < b.b) ? 0.36 : 0;
     lane.cells.forEach((x, i) => { if (!x.s && lane.now > x.a + CELL / 2) { x.s = 1; lane.onCell?.(i, x.one ? lane.bars.find((b) => b.cell === x).s === 2 : !x.hit); } });
   }
@@ -155,7 +155,7 @@ export default (api) => {
     if (at < 6) { await wait(0.4); for (const [p, o] of [['1', { first: true, hint: 'Press when it reaches the light.' }], ['101', { hint: '1 is on: press. 0 is off: wait.' }], ['1101'], ['10010']]) { await ride(p, o); step(); } }
     if (at < 9) { await wait(0.5); row.wordWant = 1; await wait(1.2); for (let i = 0; i < 3; i++) await letter('YOU'[i], i); lane.want = 0; await wait(2); row.wordWant = 0; await wait(1.2); }
     const hand = at < 11 ? await initials() : [420, 210, 900, 420];
-    await wait(0.6); api.road(null); const pressed = await dont(hand); return { hand, pressed, fx: { will: pressed ? 0.8 : -0.8 } };
+    await wait(0.6); api.road(null); const pressed = await dont(hand); return { hand, pressed, sign: sign.got, fx: { will: pressed ? 0.8 : -0.8 } };
   }
 
   const cy = () => api.h * 0.46, ap = (a, b, dt, k) => a + (b - a) * (1 - Math.exp(-dt * k));

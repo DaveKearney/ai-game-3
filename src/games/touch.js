@@ -58,7 +58,7 @@ export default (api) => {
     Object.assign(guide, { who, pts: footfalls(GAIT[who], pathOf(pts)), hit: [], n: 0, want: 1, k: 0, named: 0 }); let go = false, good = 0; if (line) api.hint(line);
     const w = walk(who, pts, { rate, hold: () => !go, step: (q) => { const ok = nearTo(q, rate < 1 ? 1.5 : 1); guide.hit[q.n] = ok; guide.n = q.n + 1; if (!ok) return; dots[dots.length - 1].lit = 1; good++; if (good === 4) api.hint(null); sfx('touch:follow', { n: good }); tone({ freq: 520 + (good % 5) * 60, dur: 0.02, release: 0.12, vol: 0.035 }); } });
     await until(() => nearTo(guide.pts[0]), ptr.on || first ? 4 : 2.5); if (!nearTo(guide.pts[0])) { api.hint(finger ? 'Touch the ring.' : key ? 'Go to the ring. Arrow keys.' : 'Move to the ring.'); await until(() => nearTo(guide.pts[0]), 6); } if (line) { if (rate < 1) sleep(2.4).then(() => api.hint(null)); else api.hint(line); } else api.hint(null); go = true; await w; api.hint(null);
-    if (good < guide.pts.length / 2 && ptr.on && rate === 1) { await sleep(0.7); guide.want = 0; await sleep(0.4); await follow(who, pts.slice(-3), { rate: 0.68, line: 'Once more, slower.' }); return; }
+    if (good < guide.pts.length / 2 && ptr.on && rate === 1) { await sleep(0.7); guide.want = 0; await sleep(0.4); await follow(who, pts.slice(-3), { rate: 0.68, line: 'Stay on the ring. Once more, slower.' }); return; }
     guide.named = 1; api.step(); tone({ freq: 294, dur: 0.05, release: 0.7, vol: 0.08, attack: 0.02 }); sfx('touch:guess', { right: true }); await sleep(1.7); guide.want = 0; await sleep(0.5);
   }
   function drawGuide(c, w, h, dt) { guide.k += (guide.want - guide.k) * Math.min(1, dt * 5); const K = guide.k * floor.light; if (K < 0.01 || mode !== 'floor') return; const at = guide.pts.map((q) => floor.toScreen(q.x, q.z, w, h)), z = clamp(floor.V.s / 75, 0.8, 1.6);
@@ -117,13 +117,13 @@ export default (api) => {
   // ---- the level
   async function part1() {
     put('all'); floor.self = 0; await sleep(0.9); await follow('halloran', [[-1.8, 3.9], [2.6, 3.8], [2.6, 2.2], [0.9, 0.3, 0.5], [0.4, -1.3]], { first: true });
-    api.game('Now this dot.'); await follow('pask', [[5.4, 3.7], [2.6, 3.8], [2.6, 2], [-1.6, 1.5], [-2.3, -0.9]]);
+    api.game('Now this dot.'); await follow('pask', [[2.6, 3.8], [2.6, 2], [-1.6, 1.5], [-2.3, -0.9]]);
     api.game('This dot is late on every second step. Ignore that.'); await follow('tove', [[-3.2, 1.9], [-0.8, 1.7], [-1.9, -0.6], [0.3, -1.6]]); await sleep(0.4);
   }
   const dim = async (to, secs) => { const a = floor.light, t0 = now; await until(() => { const k = clamp((now - t0) / secs); floor.light = mix(a, to, ease(k)); return k >= 1; }); };
   async function part2() {
     mode = 'net'; await dim(0, 0.8); dots.length = 0; put('hall'); await dim(1, 0.3); await ask(0); await ask(2); net.threads = 0.001; api.game('Now the threads guess.'); await sleep(1.6);
-    for (const k of [0, 1, 2]) await learn(k, 1.05, k === 2); api.game('Now they guess alone.'); await sleep(0.6); for (const k of Math.random() < 0.5 ? [1, 0, 2] : [0, 2, 1]) await learn(k, 1.3);
+    for (const k of [0, 1, 2]) await learn(k, 1.05, k > 0); api.game('Now they guess alone.'); await sleep(0.6); for (const k of Math.random() < 0.5 ? [1, 0, 2] : [0, 2, 1]) await learn(k, 1.3);
     api.hint(null); await sleep(0.5); api.road(null); mode = 'sorted'; await dim(0, 0.7); dots.length = 0; put('all'); await dim(1, 0.3);
     // now nobody has to try
     await Promise.all([walk('halloran', [[0.9, -1.4], [-1.4, 0.4], [1.2, 1.6]], { rate: 1.05 }), sleep(0.8).then(() => walk('pask', [[5, 3.8], [2.6, 3.7], [2.6, 2], [-0.6, -0.8], [2.2, 0.6]], { rate: 1 })), sleep(1.6).then(() => walk('tove', [[-2.4, 2.3], [-2.3, -0.4], [0.2, -0.9]], { rate: 1.05 }))]);

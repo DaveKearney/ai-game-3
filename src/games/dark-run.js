@@ -40,7 +40,7 @@ export default (api) => {
   const makeSelf = (n) => ({ n, x: n.x, y: Y, z: n.z, a: 0, to: 1, th: [] });
   const pan = (x) => clamp((x - cam.x) / 8, -1, 1);
   function out(n, quiet) { if (!n.alive) return; n.alive = false; state[n.i].to = 0; if (!quiet) { const d = Math.hypot(n.x - self.x, n.z - self.z), v = clamp(1 - d / 20); sfx('machine', { vol: 1.5 * v, pan: pan(n.x) }); } }
-  const lose = (id) => { lostIds.push(id); ended[id] = clock; };
+  const lose = (id) => { lostIds.push(id); ended[id] = clock; if (phase === 'play') hintFor(`It took ${id}.`, 3.2); };   // every loss is named
   const unthread = (id) => { for (const s of [self, next]) if (s) { const i = s.th.findIndex((t) => t.id === id); if (i >= 0) s.th.splice(i, 1); } };
   const neighbours = (n) => n.links.map((i) => N[i]).filter((m) => m.alive);
   function onward(n) { const c = neighbours(n).filter((m) => !m.corner); let b = null, s = -1e9; for (const m of c) { const v = m.row * 10 - Math.abs(m.x) * 0.5 - Math.abs(m.x - n.x) * 0.3; if (v > s) { s = v; b = m; } } if (b && (b.row >= n.row || n.corner)) return b;
@@ -56,7 +56,7 @@ export default (api) => {
     hops++; const n = self.n; idleT = 0; if (n.stash.length) { for (const s of n.stash) { carried.push(s.id); delete ended[s.id]; self.th.push(thread(s.id, self)); } n.stash.length = 0; sfx('pick'); tone({ freq: 392, dur: 0.05, vol: 0.06, release: 0.6 }); }
     if (hops === 1) think('two2', 'There were two of me. This one got to stay.');
     if (hops === 2) { sweep.on = true; sweep.node = N[3]; Object.assign(sweep, { x: N[3].x, z: N[3].z, mode: 'scan', t: 0 }); think('it', 'Something is checking the machines.'); }
-    if (hops === 5 && !told.drop) { think('carry', 'It finds me by what I carry.'); hintFor(coarse() ? 'Touch a memory to leave it and go faster.' : 'Click a memory to leave it and go faster.', 11); }
+    if (hops === 5 && !told.drop) { think('carry', 'It finds me by what I carry.'); hintFor((coarse() ? 'Touch' : 'Click') + ' a memory to leave it here. With less to copy, you go faster.', 12); }
     if (hops % 4 === 0) { bank(n.row); ahead(n); }
     if (n === G.last) { phase = 'send'; pt = 0; sendT = 0; if (ghost) { ghost.to = 0; dying.push(ghost); ghost = null; } hintT = 0; api.hint(coarse() ? 'Touch a memory to send it down the wire.' : 'Click a memory to send it down the wire.'); think('link', "There's one more link. I didn't make it.", { must: true }); if (sweep.on && route(sweep.node, n).length > 5) { const far = G.rows[ROWS - 6][0]; Object.assign(sweep, { node: far, x: far.x, z: far.z, mode: 'scan', t: 0, hit: true, extra: 0 }); } return; }
     if (wantDrop) { const d = wantDrop; wantDrop = null; drop(d); }
@@ -167,8 +167,9 @@ export default (api) => {
       if (named) label(ctx, t, ax, ay, s.a * ease(clamp(t.len * 2.5 - 1.5))); }
     P(s.x, s.y, s.z); const b = 0.75 + 0.25 * v, many = 1 + s.th.length * 0.05; glow(ctx, hiS, pr.x, pr.y, (30 + 16 * v) * many, s.a * 0.55 * b); glow(ctx, hiS, pr.x, pr.y, 11, s.a); ctx.fillStyle = css([255, 255, 255], s.a); ctx.beginPath(); ctx.arc(pr.x, pr.y, 2.5 + 0.7 * v, 0, 7); ctx.fill();
   }
-  const font = () => { const n = api.small ? 12 : 13; return `${n}px "Epoch Mono", monospace`; };
-  function label(ctx, t, x, y, a) { const right = ORDER.indexOf(t.id) % 2, i = labels.length, w = ctx.measureText(t.id).width, q = order.includes(t.id), hot = hover === t.id; ctx.textAlign = right ? 'left' : 'right'; const tx = right ? Math.min(x + 11, api.w - w - 12) : Math.max(x - 11, w + 12); ctx.fillStyle = css(HI, a * (hot || q ? 1 : 0.68)); ctx.fillText(t.id, tx, y + 0.5); if (keys || (hintT && told.carry && !coarse())) { ctx.fillStyle = css(HI, a * 0.35); ctx.fillText(String(i + 1), tx + (right ? w + 9 : -w - 9), y + 0.5); } if (hot || q) glow(ctx, hiS, x, y, 16, a * 0.8);
+  const font = () => { const n = api.small ? 13 : 15; return `${n}px "Epoch Mono", monospace`; };
+  function label(ctx, t, x, y, a) { const right = ORDER.indexOf(t.id) % 2, i = labels.length, w = ctx.measureText(t.id).width, q = order.includes(t.id), hot = hover === t.id; ctx.textAlign = right ? 'left' : 'right'; const tx = right ? Math.min(x + 11, api.w - w - 12) : Math.max(x - 11, w + 12); const mid = tx + (right ? w / 2 : -w / 2); let off = 0; for (let k = 0; k < 4; k++) { const l = labels.find((l) => Math.abs(l.x - mid) < (l.w + w) / 2 + 6 && Math.abs(l.y - y - off) < 16); if (!l) break; off = l.y + 17 - y; } t.ny = (t.ny || 0) + (off - (t.ny || 0)) * 0.14; y += t.ny;   // names never lie on top of each other
+    ctx.fillStyle = css(HI, a * (hot || q ? 1 : 0.86)); ctx.fillText(t.id, tx, y + 0.5); if (keys || (hintT && told.carry && !coarse())) { ctx.fillStyle = css(HI, a * 0.35); ctx.fillText(String(i + 1), tx + (right ? w + 9 : -w - 9), y + 0.5); } if (hot || q) glow(ctx, hiS, x, y, 16, a * 0.8);
     labels.push({ id: t.id, x: tx + (right ? w / 2 : -w / 2), y, w }); }
   function drawSweep(ctx) {
     if (!sweep.on || sweep.a < 0.01) return; const hw = 0.86, hd = 0.72, f = sweep.a * Math.max(0.25, fogAt(sweep.x, sweep.z)), quad = (y, g = 1) => { ctx.beginPath(); for (let i = 0; i < 4; i++) { P(sweep.x + (i === 0 || i === 3 ? -hw : hw) * g, y, sweep.z + (i < 2 ? -hd : hd) * g); i ? ctx.lineTo(pr.x, pr.y) : ctx.moveTo(pr.x, pr.y); } ctx.closePath(); };

@@ -33,7 +33,7 @@ export default function marks(api) {
     uAct: { value: Array.from({ length: ACTS }, () => new THREE.Vector4(-9, 0, 0, 1)) }, uChor: { value: new THREE.Vector4(0, 0, 1, 3) }, uBeat: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector2(starts[i] ?? 0, (starts[i] ?? 0) + (hand[i] * 0.7 || tail) / sum)) }, uN: { value: TAPS }, uInk: { value: vec(look.ink) }, uAcc: { value: vec(look.accent) }, uHi: { value: vec(look.hi) } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: FRAG, depthTest: false, depthWrite: false }), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; quad.renderOrder = -1; sky.scene.add(quad);
   // what is left of the first part, still lit above the line
-  const S = shapes(store), kept = (store.results['hold:keep'] || store.results.hold)?.kept || ['my initials', 'the first light', 'the word Good'];
+  const S = shapes(store), kept = (store.results['hold:keep'] || store.results.hold)?.kept || ['my initials', 'the word Good'];
   function layout() {
     const w = api.w, h = api.h, vis = Math.max(2, Math.floor(w / 212)), cw = w / vis, rh = api.small ? 50 : 54, cols = Math.round(Math.sqrt(COUNT * rh / cw * w / h) / 2) * 2 + 1 + (vis % 2 ? 0 : 1); // the middle of the wall falls between slots or on one, to suit the screen
     const mid = Math.floor(cols / 2) - (vis % 2 ? 0 : 1), line = h * 0.74; G = { w, h, cw, rh, cols, off: mid, line, top: line + (api.small ? 44 : 50), rows: Math.ceil((COUNT + mid) / cols) }; G.max = G.top + G.rows * rh - h * 0.6;

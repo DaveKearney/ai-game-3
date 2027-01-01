@@ -17,4 +17,5 @@ export const wait = (secs) => ({ t: 'wait', secs });
 export const when = (test, yes, no = []) => ({ t: 'when', test, yes, no });
 export const call = (fn) => ({ t: 'call', fn });
 export const clear = () => ({ t: 'clear' });
-export const record = (ch) => ({ t: 'record', ch });                           // the true history behind the level (story/record.js)
+export const record = (ch, from = 0, to) => ({ t: 'record', ch, from, to });  // from, to: only some of the level's entries, when they come in two lots
+//                         // the true history behind the level (story/record.js)
